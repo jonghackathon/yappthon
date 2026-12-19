@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { RankedPair, RoomView } from "@/shared/types";
 import { Btn, Card, DemoBadge, Gap, LinkBtn, Obj, Screen, Tag } from "./Parts";
 import { useRoom } from "./useRoom";
@@ -80,9 +81,14 @@ function Wait({ room }: { room: RoomView }) {
   );
 }
 
-function RankRow({ n, pair }: { n: number; pair: RankedPair }) {
+function RankRow({ n, pair, code }: { n: number; pair: RankedPair; code: string }) {
+  // 줄을 누르면 두 사람의 궁합 결과지로 간다
   return (
-    <div className={`flex items-center gap-2 rounded-2xl p-2.5 ${n === 1 ? "bg-gold" : "bg-white"}`}>
+    <Link
+      href={`/report/${encodeURIComponent(code)}/${encodeURIComponent(pair.pairId)}`}
+      aria-label={`${pair.a.nickname}님과 ${pair.b.nickname}님의 결과지 보기`}
+      className={`flex items-center gap-2 rounded-2xl p-2.5 ${n === 1 ? "bg-gold" : "bg-white"}`}
+    >
       <b className="w-5 text-center font-jua text-xl">{n}</b>
       <div className="flex">
         <Obj element={pair.a.element} size={34} />
@@ -95,7 +101,7 @@ function RankRow({ n, pair }: { n: number; pair: RankedPair }) {
         <small className="text-sub">{pair.coupleName}</small>
       </span>
       <b>{pair.score}</b>
-    </div>
+    </Link>
   );
 }
 
@@ -116,7 +122,7 @@ function Rank({ room, demo }: { room: RoomView; demo: boolean }) {
         붙여놔야 할 두 사람
       </h1>
       {room.top.slice(0, 3).map((pair, i) => (
-        <RankRow key={`${pair.a.id}-${pair.b.id}`} n={i + 1} pair={pair} />
+        <RankRow key={`${pair.a.id}-${pair.b.id}`} n={i + 1} pair={pair} code={room.code} />
       ))}
       {room.myBest && (
         <Card className="mt-1 bg-sky">
