@@ -155,7 +155,6 @@ function Rank({ room, demo }: { room: RoomView; demo: boolean }) {
         </Card>
       )}
       <Gap />
-      <LinkBtn href={`/mission/${room.code}`}>1위에게 온 산타의 미션 보기</LinkBtn>
       <div className="flex gap-2">
         <LinkBtn href={`/share/${room.code}`} v="white">
           순위 올리기
