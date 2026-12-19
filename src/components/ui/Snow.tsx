@@ -27,6 +27,8 @@ const MAX_FLOOR_PILE = 24;
 const MAX_SURFACE_PILE = 11;
 const COL_W = 5;
 const EDGE_PAD = 10;
+/** app/layout.tsx의 모바일 화면 최대 폭 */
+const APP_MAX_WIDTH = 430;
 
 function drawCrystal(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, angle: number) {
   ctx.save();
@@ -73,8 +75,10 @@ export function Snow({ variant = "cream" }: { variant?: "cream" | "night" }) {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    let width = window.innerWidth;
+    // 데스크톱에서는 가운데 430px 앱 화면 안에만 눈을 그린다.
+    let width = Math.min(window.innerWidth, APP_MAX_WIDTH);
     let height = window.innerHeight;
+    let offsetX = 0;
     let floorCols = Math.ceil(width / COL_W) + 1;
     let floorPile = new Float32Array(floorCols);
     let surfaces: Surface[] = [];
@@ -83,8 +87,8 @@ export function Snow({ variant = "cream" }: { variant?: "cream" | "night" }) {
       const els = Array.from(document.querySelectorAll<HTMLElement>("[data-snow-pile]"));
       surfaces = els.flatMap((el, idx) => {
         const rect = el.getBoundingClientRect();
-        const left = rect.left + EDGE_PAD;
-        const right = rect.right - EDGE_PAD;
+        const left = rect.left - offsetX + EDGE_PAD;
+        const right = rect.right - offsetX - EDGE_PAD;
         if (right <= left) return [];
         const cols = Math.ceil((right - left) / COL_W) + 1;
         const prev = !resetPile ? surfaces[idx]?.pile : undefined;
@@ -97,12 +101,13 @@ export function Snow({ variant = "cream" }: { variant?: "cream" | "night" }) {
     };
 
     const resize = () => {
-      width = window.innerWidth;
+      width = Math.min(window.innerWidth, APP_MAX_WIDTH);
       height = window.innerHeight;
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
+      offsetX = canvas.getBoundingClientRect().left;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const nextCols = Math.ceil(width / COL_W) + 1;
@@ -257,7 +262,7 @@ export function Snow({ variant = "cream" }: { variant?: "cream" | "night" }) {
     <canvas
       ref={canvasRef}
       aria-hidden
-      className="pointer-events-none fixed inset-0 z-20"
+      className="pointer-events-none fixed inset-y-0 left-1/2 z-20 -translate-x-1/2"
     />
   );
 }
