@@ -3,7 +3,6 @@ import { createHash, randomBytes, randomInt } from "node:crypto";
 import { cookies } from "next/headers";
 import { calculatePillars } from "@/lib/manse";
 import { matchPair } from "@/lib/match";
-import { LABEL } from "@/lib/report";
 import { calculateSaju } from "@/lib/saju";
 import { supabaseServer } from "@/lib/supabase-server";
 import type { Element, JoinInput, Member, RankedPair, SajuResult } from "@/shared/types";
@@ -225,24 +224,18 @@ export async function findPair(roomId: string, pairId: string): Promise<PairRow 
   return (data as PairRow | null) ?? null;
 }
 
-export function toMember(m: MemberRow, masked = false): Member {
-  return masked
-    ? { id: m.id, nickname: `익명의 ${LABEL[m.element]}`, element: m.element, masked: true }
-    : { id: m.id, nickname: m.nickname, element: m.element };
+export function toMember(m: MemberRow): Member {
+  return { id: m.id, nickname: m.nickname, element: m.element };
 }
 
-export function toRanked(
-  p: PairRow,
-  byId: Map<string, MemberRow>,
-  mask: (m: MemberRow) => boolean = () => false,
-): RankedPair {
+export function toRanked(p: PairRow, byId: Map<string, MemberRow>): RankedPair {
   const a = byId.get(p.a_id);
   const b = byId.get(p.b_id);
   if (!a || !b) throw new Error("짝의 사람을 찾지 못했습니다.");
   return {
     pairId: p.id,
-    a: toMember(a, mask(a)),
-    b: toMember(b, mask(b)),
+    a: toMember(a),
+    b: toMember(b),
     score: p.score,
     coupleName: p.couple_name,
     goodReason: p.good_reason,

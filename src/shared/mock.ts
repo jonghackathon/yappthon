@@ -77,21 +77,19 @@ export const mockMission: Mission = {
   shareText: "둘이 영화 뭐 볼 건지 여기서 정해.",
 };
 
-// 트리: 지수가 만든 트리에 네 명이 걸렸다. 보는 사람은 걸린 사람(도윤)이다.
-const hidden = (m: Member, label: string): Member => ({ ...m, nickname: `익명의 ${label}`, masked: true });
-
+// 트리: 지수가 만든 트리에 네 명이 걸렸다. 보는 사람은 걸린 사람(도윤)이다. 순위는 전원이 보인다.
 export const mockTree: TreeView = {
   code: "demo",
   name: "지수님의 트리",
   owner: jisu,
   viewer: "guest",
-  guests: [doyun, hidden(seoyeon, "쿠키"), hidden(minjun, "종"), hidden(haeun, "눈")],
-  top: [
+  guests: [doyun, seoyeon, minjun, haeun],
+  ranking: [
     first,
     {
       pairId: "p4",
       a: jisu,
-      b: hidden(minjun, "종"),
+      b: minjun,
       score: 88,
       coupleName: "눈썰매 커플",
       goodReason: "한 사람에게 없는 트리 기운을 다른 사람이 채워줘요",
@@ -100,11 +98,20 @@ export const mockTree: TreeView = {
     {
       pairId: "p5",
       a: jisu,
-      b: hidden(seoyeon, "쿠키"),
+      b: seoyeon,
       score: 81,
       coupleName: "슈거파우더 커플",
       goodReason: "한 사람에게 없는 벽난로 기운을 다른 사람이 채워줘요",
       badReason: "좋아하는 속도가 달라서 가끔 부딪혀요",
+    },
+    {
+      pairId: "p6",
+      a: jisu,
+      b: haeun,
+      score: 72,
+      coupleName: "눈사람 커플",
+      goodReason: "둘이 가진 기운이 비슷해서 말이 잘 통해요",
+      badReason: "너무 닮아서 둘 다 먼저 양보하지 않아요",
     },
   ],
   myPair: first,

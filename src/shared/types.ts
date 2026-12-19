@@ -30,8 +30,6 @@ export type Member = {
   id: string;
   nickname: string;
   element: Element;
-  /** 이름을 가린 사람이면 true. nickname에 "익명의 눈"처럼 사물 이름이 들어 있다 */
-  masked?: boolean;
 };
 
 /** C가 계산하는 두 사람의 궁합 */
@@ -87,7 +85,7 @@ export type Mission = {
   shareText: string;
 };
 
-/** D의 GET /api/trees/[code] 응답. 트리 주인과 걸린 사람 사이의 궁합만 센다. */
+/** GET /api/trees/[code] 응답. 트리 주인과 걸린 사람 사이의 궁합만 센다. 누구에게나 전부 보인다. */
 export type TreeView = {
   code: string;
   /** "지수님의 트리" */
@@ -95,10 +93,10 @@ export type TreeView = {
   owner: Member;
   /** owner 트리 주인, guest 이미 걸린 사람, visitor 아직 안 걸린 사람 */
   viewer: "owner" | "guest" | "visitor";
-  /** 걸린 사람. 주인이 아니면 나를 뺀 이름이 가려져 있다 */
+  /** 걸린 사람, 걸린 순서 */
   guests: Member[];
-  /** 주인과 걸린 사람의 궁합 3위까지. a가 주인이다 */
-  top: RankedPair[];
+  /** 걸린 사람 전원의 순위. 점수가 높은 순, 동점이면 먼저 걸린 사람이 위. a가 주인이다 */
+  ranking: RankedPair[];
   /** 걸린 사람이 보는 나와 주인의 궁합. 그 밖에는 null */
   myPair: RankedPair | null;
 };
@@ -122,7 +120,7 @@ export type ReportPoint = {
   body: string;
 };
 
-/** D의 GET /api/reports/[code]/[pairId] 응답. 코드가 사주 규칙으로 만든다. */
+/** GET /api/reports/[code]/[pairId] 응답. 코드가 사주 규칙으로 만든다. */
 export type PairReport = {
   pair: RankedPair;
   /** pair.a, pair.b 순서 */
@@ -143,7 +141,7 @@ export type PairReport = {
   mine: boolean;
 };
 
-/** D의 GET /api/ranking 응답 한 줄. 이름은 넣지 않는다. */
+/** GET /api/ranking 응답 한 줄. 이름은 넣지 않는다. */
 export type FameEntry = {
   rank: number;
   /** 트리 코드. /tree/[code]로 들어가 볼 수 있다 */

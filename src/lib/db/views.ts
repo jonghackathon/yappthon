@@ -7,6 +7,7 @@ import type { FameEntry, PairReport, RoomView, TreeView } from "@/shared/types";
 import { canCallAi, loadAiResult, saveAiResult } from "./ai";
 import { ApiError } from "./http";
 import {
+  CAPACITY,
   ROOM_MIN,
   bestPairOf,
   db,
@@ -23,7 +24,7 @@ import {
   type PairRow,
 } from "./store";
 
-// 화면에 보내는 응답을 만든다. 순위는 3위까지만, 낮은 점수는 내 짝일 때만 보인다.
+// 화면에 보내는 응답을 만든다. 방은 3위까지만 보이고, 트리는 전원의 순위와 결과지가 누구에게나 보인다.
 
 const byIdOf = (members: MemberRow[]) => new Map(members.map((m) => [m.id, m]));
 
@@ -55,22 +56,18 @@ export async function getTreeView(code: string, as?: string): Promise<TreeView> 
   if (!owner) throw new ApiError(404, "없는 트리예요.");
 
   const viewer = me === owner.id ? "owner" : me ? "guest" : "visitor";
-  // 걸린 사람의 이름은 주인과 본인에게만 보인다.
-  const mask = (m: MemberRow) => viewer !== "owner" && m.id !== owner.id && m.id !== me;
   const byId = byIdOf(members);
-  const [top, mine] = await Promise.all([
-    topPairs(room.id),
-    viewer === "guest" && me ? bestPairOf(room.id, me) : null,
-  ]);
+  // 트리에서는 주인과 걸린 사람 사이에만 짝이 생기므로 짝 수는 걸린 사람 수와 같다.
+  const ranking = (await topPairs(room.id, CAPACITY.tree)).map((p) => toRanked(p, byId));
 
   return {
     code: room.code,
     name: room.name,
     owner: toMember(owner),
     viewer,
-    guests: members.filter((m) => m.id !== owner.id).map((m) => toMember(m, mask(m))),
-    top: top.map((p) => toRanked(p, byId, mask)),
-    myPair: mine ? toRanked(mine, byId, mask) : null,
+    guests: members.filter((m) => m.id !== owner.id).map((m) => toMember(m)),
+    ranking,
+    myPair: viewer === "guest" ? (ranking.find((p) => p.b.id === me) ?? null) : null,
   };
 }
 
@@ -112,10 +109,7 @@ export async function getFame(): Promise<FameEntry[]> {
   }));
 }
 
-/**
- * 결과지는 두 사람 본인, 방이나 트리의 3위 안 짝, 전체 명예의 전당에 오른 트리 짝만 볼 수 있다.
- * 트리에서 본인이 아니면 걸린 사람의 이름을 가린다.
- */
+/** 트리의 결과지는 누구나 볼 수 있다. 방은 두 사람 본인과 3위 안 짝(3명 이상일 때)만 볼 수 있다. */
 export async function getReport(code: string, pairId: string): Promise<PairReport> {
   if (code === "demo") return mockReport;
   const room = await findRoom(code);
@@ -123,19 +117,15 @@ export async function getReport(code: string, pairId: string): Promise<PairRepor
   if (!pair) throw new ApiError(404, "결과지를 찾지 못했어요.");
 
   const mine = me === pair.a_id || me === pair.b_id;
-  let open = mine;
-  if (!open) {
-    const top = await topPairs(room.id);
-    const enough = room.kind === "tree" || (await listMembers(room.id)).length >= 3;
-    open = enough && top.some((p) => p.id === pair.id);
+  if (room.kind === "room" && !mine) {
+    const [top, members] = await Promise.all([topPairs(room.id), listMembers(room.id)]);
+    if (members.length < ROOM_MIN || !top.some((p) => p.id === pair.id)) {
+      throw new ApiError(403, "이 결과지는 두 사람과 3위 안의 짝만 볼 수 있어요.");
+    }
   }
-  if (!open && room.kind === "tree") open = (await fameRows()).some((p) => p.id === pair.id);
-  if (!open) throw new ApiError(403, "이 결과지는 두 사람과 3위 안의 짝만 볼 수 있어요.");
 
-  const members = await getMembers([pair.a_id, pair.b_id]);
-  const byId = byIdOf(members);
-  const mask = (m: MemberRow) => room.kind === "tree" && !mine && m.id !== room.owner_id;
-  const ranked = toRanked(pair, byId, mask);
+  const byId = byIdOf(await getMembers([pair.a_id, pair.b_id]));
+  const ranked = toRanked(pair, byId);
 
   // 근거는 이름 대신 {A}, {B}로 만든다. AI에도 이 모양만 가고, 저장한 글을 누구에게나 다시 쓸 수 있다.
   const blank = { ...ranked, a: { ...ranked.a, nickname: "{A}" }, b: { ...ranked.b, nickname: "{B}" } };
