@@ -12,7 +12,7 @@ Node.js 20.9 이상이 필요하다.
 
 ```bash
 npm install
-echo A > .team-role          # 내 역할 A, B, C, D 중 하나
+git switch minseo             # 내 이름 브랜치: minseo, choiho, jaewon, jongtae
 cp .env.example .env.local   # 값은 팀 채팅에서 직접 전달
 npm run dev                  # http://localhost:3000
 ```
@@ -31,9 +31,9 @@ npm run dev                  # http://localhost:3000
 
 ## 같이 작업하는 규칙
 
-1. 작업 전 `git pull`, 브랜치는 `역할/기능`으로 만든다.
+1. 내 이름 브랜치에서 작업하고 `develop`으로 PR을 올린다. 순서는 [GIT.md](docs/GIT.md)를 따른다.
 2. 한 화면은 한 사람이 맡는다. 같은 파일을 동시에 고치지 않는다.
-3. `npm run build`가 되는지 보고 PR을 올린다. 리뷰는 짧게, 바로 합친다.
+3. `npm run build`가 되는지 보고 PR을 올린다. 합치는 일은 종태가 맡는다.
 4. 16:00부터는 기능을 추가하지 않고 오류만 고친다.
 5. DB는 서버 API로만 접근한다. 모든 테이블에 RLS를 켠다.
 
