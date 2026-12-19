@@ -4,10 +4,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BirthStep } from "./BirthStep";
 import { DiagnosisStep } from "./DiagnosisStep";
-import { PlanStep } from "./PlanStep";
 import type { JoinInput, SajuResult } from "@/shared/types";
 
-type Step = "birth" | "diag" | "plan";
+type Step = "birth" | "diag";
 
 export function StartFlow({ room, tree = null }: { room: string | null; tree?: string | null }) {
   const router = useRouter();
@@ -17,7 +16,7 @@ export function StartFlow({ room, tree = null }: { room: string | null; tree?: s
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  if (step === "birth" || !input) {
+  if (step === "birth" || !input || !saju) {
     return (
       <BirthStep
         busy={busy}
@@ -47,14 +46,12 @@ export function StartFlow({ room, tree = null }: { room: string | null; tree?: s
     );
   }
 
-  if (step === "diag" && saju) {
-    return <DiagnosisStep nickname={input.nickname} saju={saju} onNext={() => setStep("plan")} />;
-  }
-
   return (
-    <PlanStep
-      onDone={async (plan) => {
-        const join: JoinInput = { ...input, plan };
+    <DiagnosisStep
+      nickname={input.nickname}
+      saju={saju}
+      onNext={async () => {
+        const join: JoinInput = { ...input, plan: "" };
         if (tree) {
           // 트리 화면이 이 값을 꺼내 본문으로 보낸다. tree가 "new"면 내 트리를 만든다.
           sessionStorage.setItem(`treeJoin:${tree}`, JSON.stringify(join));
