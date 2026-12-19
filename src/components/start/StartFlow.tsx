@@ -9,7 +9,7 @@ import type { JoinInput, SajuResult } from "@/shared/types";
 
 type Step = "birth" | "diag" | "plan";
 
-export function StartFlow({ room }: { room: string | null }) {
+export function StartFlow({ room, tree = null }: { room: string | null; tree?: string | null }) {
   const router = useRouter();
   const [step, setStep] = useState<Step>("birth");
   const [input, setInput] = useState<Omit<JoinInput, "plan"> | null>(null);
@@ -55,6 +55,12 @@ export function StartFlow({ room }: { room: string | null }) {
     <PlanStep
       onDone={(plan) => {
         const join: JoinInput = { ...input, plan };
+        if (tree) {
+          // 트리 화면이 이 값을 꺼내 본문으로 보낸다. tree가 "new"면 내 트리를 만든다.
+          sessionStorage.setItem(`treeJoin:${tree}`, JSON.stringify(join));
+          router.push(`/tree/${encodeURIComponent(tree)}`);
+          return;
+        }
         if (room) {
           // TODO: POST /api/rooms/{room}/members 에 join 을 본문으로 보낸다.
           router.push(`/room/${room}`);

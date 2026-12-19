@@ -18,6 +18,9 @@ export default function Home() {
       </div>
       <Gap />
       <LinkButton href="/start">나는 왜 솔로일까?</LinkButton>
+      <LinkButton href="/start?tree=new" variant="white">
+        내 트리 만들기
+      </LinkButton>
       <p className="text-center text-[13px]">1분이면 돼요 · 로그인 없음</p>
     </Screen>
   );
