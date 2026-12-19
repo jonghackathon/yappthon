@@ -1,0 +1,79 @@
+# API 약속
+
+모양은 모두 `src/shared/types.ts`에 있다. 흐름 그림은 [structure.html](structure.html)에 있다.
+
+- 실패하면 상태 코드와 `{ "error": "화면에 그대로 보여줘도 되는 문구" }`가 온다.
+- 본인 확인은 로그인 없이 **쿠키**로 한다. 방이나 트리마다 따로 굽는다. 화면은 신경 쓰지 않아도 된다.
+- 코드가 `demo`면 DB 없이 `src/shared/mock.ts`의 값이 온다. 화면은 `demo`로 먼저 만든다.
+- 생일은 POST 본문으로만 보낸다. 응답에는 생일이 다시 오지 않는다.
+
+## 트리 (인스타 링크, QR)
+
+트리 주인과 걸린 사람끼리만 궁합을 본다.
+
+| 요청 | 보내는 값 | 받는 값 |
+|---|---|---|
+| `POST /api/trees` | `JoinInput` | `{ code }` 만든 사람이 주인이 된다 |
+| `GET /api/trees/[code]` | | `TreeView` |
+| `POST /api/trees/[code]/members` | `JoinInput` | `{ memberId, pair }` pair는 주인과 나의 궁합(`RankedPair`) |
+
+- `TreeView.viewer`로 화면을 나눈다. `owner` 내 트리, `guest` 이미 걸린 사람, `visitor` 처음 온 사람.
+- `top`은 주인과 궁합이 좋은 3위까지다. 주인이 아니면 남의 이름이 `"익명의 눈"`처럼 오고 `masked: true`가 붙는다.
+- 같은 사람이 다시 걸리면 새로 넣지 않고 같은 `memberId`를 준다. 트리는 100명까지다.
+- 트리 주소: `/tree/[code]`. QR은 이 주소를 `qrcode.react`의 `<QRCodeSVG value={주소} />`로 그린다.
+
+## 결과지
+
+| 요청 | 받는 값 |
+|---|---|
+| `GET /api/reports/[code]/[pairId]` | `PairReport` |
+
+- `pairId`는 `RankedPair.pairId`에 있다. 트리와 방 모두 같은 주소를 쓴다. 화면 주소는 `/report/[code]/[pairId]`.
+- 볼 수 있는 사람: 두 사람 본인, 3위 안의 짝(방은 3명 이상일 때), 명예의 전당에 오른 트리 짝. 나머지는 `403`.
+- `points`의 `tone`: `good` 끌리는 점, `care` 조심할 점, `info` 풀이. `howScored`와 “재미로 보는 궁합” 문구를 꼭 보여준다.
+- 문장은 AI가 쓰고, AI가 없거나 실패하면 규칙으로 쓴 문장이 온다. 화면에서는 구분하지 않아도 된다. 처음 열 때 최대 10초 걸릴 수 있으니 로딩을 보여준다.
+
+## 명예의 전당
+
+| 요청 | 받는 값 |
+|---|---|
+| `GET /api/ranking` | `FameEntry[]` 트리마다 1등 짝 하나씩, 10위까지 |
+
+이름은 오지 않는다. `code`로 트리에, `code`와 `pairId`로 결과지에 들어갈 수 있다. 아직 아무도 없으면 빈 배열이다.
+
+## 단톡방 방
+
+모든 사람끼리 짝을 짓고 3명부터 순위를 연다.
+
+| 요청 | 보내는 값 | 받는 값 |
+|---|---|---|
+| `POST /api/rooms` | `{ name, member: JoinInput }` | `{ code }` |
+| `GET /api/rooms/[code]` | | `RoomView` |
+| `POST /api/rooms/[code]/members` | `JoinInput` | `{ memberId }` |
+
+## 사주와 AI
+
+| 요청 | 보내는 값 | 받는 값 |
+|---|---|---|
+| `POST /api/saju` | `BirthInput` | `SajuResult` 진단서 |
+| `POST /api/ai/date` | `{ code }` | `DateScene` 1위의 AI 데이트 |
+| `POST /api/ai/mission` | `{ code }` | `Mission` 1위에게 주는 미션 |
+
+## 서버 코드 위치
+
+| 위치 | 하는 일 |
+|---|---|
+| `src/lib/manse` | 생일 → 네 기둥 |
+| `src/lib/saju` | 네 기둥 → 사물, 기운 개수 |
+| `src/lib/match` | 두 사람 → 점수, 커플 이름 |
+| `src/lib/report/index.ts` | 두 사람 → 결과지 근거와 규칙 문장 |
+| `src/lib/report/prompt.ts` | 근거 → AI 프롬프트, AI 답 검사, `{A}` `{B}` 이름 채우기 |
+| `src/lib/report/model.ts` | **AI를 정하면 여기만 채운다.** 지금은 null을 돌려준다 |
+| `src/lib/db` | 저장, 조회, 누가 볼 수 있는지. AI 저장(`loadAiResult`, `saveAiResult`, `canCallAi`), 1위 짝 조회(`getTopPair`) |
+| `supabase/schema.sql` | 테이블. Supabase SQL Editor에서 실행한다 |
+
+## 입력 제한
+
+- 닉네임 1~12자, 계획 40자 이하, 방 이름 1~20자
+- 생일은 1912~2050년 양력. 틀리면 `400`과 “생년월일이나 태어난 시간을 다시 확인해 주세요.”
+- 방은 30명까지. 다 차면 `409`

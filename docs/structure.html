@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>산타의 중매 · 사이트 구조</title>
+<style>
+  :root {
+    --bg: #fbf7f2; --card: #fff; --ink: #2b2420; --sub: #7a6e66; --line: #eadfd4;
+    --red: #c8423b; --green: #2f7d5b; --gold: #d99a2b; --blue: #3a6ea5; --purple: #7b5ea7;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 32px 18px 80px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 20px; margin: 44px 0 12px; padding-top: 8px; border-top: 2px dashed var(--line); }
+  h3 { font-size: 16px; margin: 0 0 6px; }
+  p { margin: 6px 0; }
+  .sub { color: var(--sub); }
+  .lead { font-size: 17px; background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--red); border-radius: 12px; padding: 14px 16px; margin-top: 16px; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 0; }
+  nav a { font-size: 13px; text-decoration: none; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 99px; padding: 4px 10px; }
+  code { font: 13px ui-monospace, Menlo, monospace; background: #f3ebe2; border-radius: 5px; padding: 1px 5px; }
+
+  /* 흐름 */
+  .lane { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin: 14px 0; }
+  .lane-title { display: flex; align-items: center; gap: 8px; font-weight: 700; margin-bottom: 12px; }
+  .who { color: #fff; border-radius: 99px; padding: 2px 10px; font-size: 13px; }
+  .steps { display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px; }
+  .step { flex: 1 1 150px; background: #fffaf4; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+  .step b { display: block; margin-bottom: 2px; }
+  .step .api { display: inline-block; margin-top: 6px; font: 12px ui-monospace, Menlo, monospace; color: var(--blue); }
+  .arrow { align-self: center; color: var(--sub); font-size: 18px; }
+  .down { text-align: center; color: var(--sub); font-size: 13px; margin: 4px 0; }
+
+  /* 결과지 파이프라인 */
+  .pipe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .pipe .box { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px; font-size: 14px; position: relative; }
+  .pipe .box .tag { font-size: 12px; font-weight: 700; border-radius: 6px; padding: 1px 7px; color: #fff; }
+  .pipe .box ul { margin: 6px 0 0; padding-left: 18px; }
+  .fallback { margin-top: 8px; background: #fff4e0; border: 1px solid #f0d6a8; border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+  @media (max-width: 720px) { .pipe { grid-template-columns: 1fr 1fr; } }
+
+  /* 결과지 예시 */
+  .phone { max-width: 375px; margin: 0 auto; background: #fff; border: 8px solid #2b2420; border-radius: 34px; padding: 22px 18px; box-shadow: 0 10px 30px #0001; }
+  .phone .couple { text-align: center; font-size: 22px; font-weight: 800; }
+  .phone .score { text-align: center; color: var(--red); font-size: 34px; font-weight: 800; line-height: 1.1; }
+  .phone .head { text-align: center; color: var(--sub); margin-bottom: 14px; }
+  .person { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; border-top: 1px solid var(--line); padding: 8px 0; }
+  .bars { display: flex; gap: 3px; }
+  .bar { width: 22px; text-align: center; font-size: 11px; border-radius: 4px; color: #fff; padding: 1px 0; }
+  .point { border-radius: 10px; padding: 8px 10px; margin: 6px 0; font-size: 13px; }
+  .point.good { background: #e9f5ee; } .point.care { background: #fdecea; } .point.info { background: #eef2f8; }
+  .point b { display: block; }
+  .tip { text-align: center; font-weight: 700; margin-top: 12px; }
+  .fine { text-align: center; font-size: 11px; color: var(--sub); margin-top: 6px; }
+
+  /* 표 */
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); font-size: 14px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f6eee5; font-size: 13px; }
+  tr:last-child td { border-bottom: 0; }
+  .ok { color: var(--green); font-weight: 700; } .no { color: var(--red); font-weight: 700; } .mid { color: var(--gold); font-weight: 700; }
+  .scroll { overflow-x: auto; }
+
+  /* 담당 */
+  .owners { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .owner { background: #fff; border: 1px solid var(--line); border-top: 5px solid; border-radius: 12px; padding: 12px; font-size: 14px; }
+  .owner ul { margin: 6px 0 0; padding-left: 18px; }
+  @media (max-width: 720px) { .owners { grid-template-columns: 1fr 1fr; } }
+
+  .check li { margin: 4px 0; }
+  .badge { font-size: 12px; border-radius: 6px; padding: 1px 7px; color: #fff; margin-right: 4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>🎄 산타의 중매 · 사이트 구조</h1>
+  <p class="sub">2026-12-19 · 팀원 모두 읽는 문서 · 담당 파일은 따로 없어요. 누구나 어디든 고칠 수 있어요</p>
+
+  <div class="lead">
+    <b>한 줄 요약.</b> 누구나 <b>내 트리</b>를 만들어 링크나 QR로 퍼뜨립니다. 들어온 사람이 생일을 넣으면
+    <b>트리 주인과의 궁합 점수</b>가 나오고, <b>점수 순위(TOP 3)</b>와 <b>왜 잘 맞는지 알려주는 결과지</b>를 볼 수 있습니다.
+    점수와 사주 근거는 <b>코드가</b> 계산하고, 결과지 문장은 그 근거로 <b>AI가</b> 씁니다.
+  </div>
+
+  <nav>
+    <a href="#flow">1. 흐름</a><a href="#report">2. 결과지 만드는 법</a><a href="#sample">3. 결과지 예시</a>
+    <a href="#see">4. 누가 무엇을 보나</a><a href="#api">5. API 목록</a><a href="#todo">6. 남은 일</a><a href="#talk">7. 의논할 것</a>
+  </nav>
+
+  <!-- 1 -->
+  <h2 id="flow">1. 흐름: 트리 만들기 → 걸리기 → 랭킹</h2>
+
+  <div class="lane">
+    <div class="lane-title"><span class="who" style="background:var(--red)">트리 주인</span> 누구나 만들 수 있어요</div>
+    <div class="steps">
+      <div class="step"><b>① 시작</b><code>/</code></div>
+      <div class="arrow">→</div>
+      <div class="step"><b>② 생일 입력</b>닉네임, 양력 생년월일, 태어난 시간(몰라요 가능), 만 19세 확인<br><span class="sub">성별은 받지 않아요 ↓</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><b>③ 진단서</b>내 사물(눈·벽난로·트리·쿠키·종)과 기운 개수</div>
+      <div class="arrow">→</div>
+      <div class="step"><b>④ 처량한 계획</b>40자 한 줄, 건너뛰기 가능</div>
+      <div class="arrow">→</div>
+      <div class="step"><b>⑤ 내 트리</b><code>/tree/k3m9xa</code><span class="api">POST /api/trees</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><b>⑥ 공유</b>링크 복사, 인스타 스토리 카드, QR</div>
+    </div>
+  </div>
+  <div class="down">↓ 링크나 QR을 누르면</div>
+
+  <div class="lane">
+    <div class="lane-title"><span class="who" style="background:var(--green)">들어온 사람</span> 지인이든 모르는 사람이든</div>
+    <div class="steps">
+      <div class="step"><b>① 트리 구경</b>"지수님이 인연을 찾고 있어요"<span class="api">GET /api/trees/[code]</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><b>② 생일 입력</b><code>/start?tree=k3m9xa</code> 같은 입력 화면을 다시 써요</div>
+      <div class="arrow">→</div>
+      <div class="step"><b>③ 걸리기</b>서버가 사주를 계산하고 주인과의 궁합을 저장<span class="api">POST /api/trees/[code]/members</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><b>④ 커플 이름 + 점수</b>"온천 커플 94점"</div>
+      <div class="arrow">→</div>
+      <div class="step"><b>⑤ 결과지</b>왜 잘 맞는지, 어디서 부딪히는지<span class="api">GET /api/reports/[code]/[pairId]</span></div>
+    </div>
+  </div>
+  <div class="down">↓ 모이면</div>
+
+  <div class="lane">
+    <div class="lane-title"><span class="who" style="background:var(--gold)">랭킹</span> 다른 사람도 볼 수 있어요</div>
+    <div class="steps">
+      <div class="step"><b>트리 안 TOP 3</b>주인과 궁합이 좋은 순서, <b>3위까지만</b>. 동점이면 먼저 걸린 사람이 위<span class="api">GET /api/trees/[code]</span></div>
+      <div class="step"><b>전체 명예의 전당</b>트리마다 1등 짝 하나씩 10위까지. <b>이름 없이</b> 커플 이름, 점수, 사물만. 누르면 그 트리와 결과지로<span class="api">GET /api/ranking</span></div>
+    </div>
+  </div>
+
+  <p class="sub" style="margin-top:12px">
+    <b>성별은 왜 안 받나요?</b> 성별은 10년마다 바뀌는 운(대운)의 방향에만 쓰입니다. 네 기둥, 오행, 궁합 점수는 남녀가 같아서 받아도 결과가 바뀌지 않습니다. 입력이 하나 줄고 개인정보도 덜 모읍니다.<br>
+    <b>단톡방 순위(방)</b>는 그대로 있습니다. 방은 모든 사람끼리 짝을 짓고, 트리는 <b>주인과 들어온 사람</b>끼리만 짝을 짓습니다. 서버에서는 같은 테이블을 씁니다.
+  </p>
+
+  <!-- 2 -->
+  <h2 id="report">2. 결과지 만드는 법: 코드가 근거를 정하고, AI가 문장을 씁니다</h2>
+  <div class="pipe">
+    <div class="box">
+      <span class="tag" style="background:var(--blue)">1. 코드 계산</span>
+      <h3 style="margin-top:6px">사주 근거</h3>
+      <ul>
+        <li>네 기둥 → 사물, 기운 개수</li>
+        <li>점수, 커플 이름 (<code>matchPair</code>)</li>
+        <li>돕는 사이 / 다투는 사이 (상생·상극)</li>
+        <li>서로 없는 기운을 채워주는지</li>
+        <li>천간합, 육합, 충</li>
+      </ul>
+    </div>
+    <div class="box">
+      <span class="tag" style="background:var(--purple)">2. 프롬프트</span>
+      <h3 style="margin-top:6px">근거만 보낸다</h3>
+      <ul>
+        <li>이름 대신 <code>{A}</code>, <code>{B}</code></li>
+        <li>생일, 기둥 글자는 <b>보내지 않음</b></li>
+        <li>점수를 바꾸지 말고 근거만으로 쓰라고 지시</li>
+        <li>계획 문장은 데이터로 구분</li>
+      </ul>
+    </div>
+    <div class="box">
+      <span class="tag" style="background:var(--red)">3. AI 작성</span>
+      <h3 style="margin-top:6px">문장만 쓴다</h3>
+      <ul>
+        <li>한 줄 총평</li>
+        <li>끌리는 점 / 조심할 점 3~6개</li>
+        <li>마지막 한마디</li>
+        <li>JSON으로 받고 모양을 검사</li>
+      </ul>
+    </div>
+    <div class="box">
+      <span class="tag" style="background:var(--green)">4. 저장</span>
+      <h3 style="margin-top:6px">한 번만 만든다</h3>
+      <ul>
+        <li>짝마다 처음 볼 때 한 번 만들고 저장</li>
+        <li>다음부터는 저장본을 씀</li>
+        <li><code>{A}</code>, <code>{B}</code>를 보는 사람에 맞게 이름이나 "익명의 눈"으로 바꿈</li>
+      </ul>
+    </div>
+  </div>
+  <div class="fallback">
+    <b>AI가 실패하거나 10초가 넘으면</b> 코드가 규칙으로 쓴 결과지를 바로 보여줍니다. 이 대체 결과지는 이미 만들어 두었습니다(<code>src/lib/report</code>). 그래서 AI가 없어도 결과지 화면은 항상 뜹니다.<br>
+    <b>호출 제한:</b> 트리 하나에 100명이 걸려도 결과지를 실제로 열어본 짝만 AI를 부릅니다. 방이나 트리마다 부를 수 있는 횟수에도 상한을 둡니다.
+  </div>
+  <p class="sub" style="margin-top:8px">프롬프트, 검사, 저장, 대체 결과지는 만들어 두었습니다. <b>AI를 정하면 <code>src/lib/report/model.ts</code>의 함수 하나만 채우면 됩니다.</b> 규칙은 <code>AGENTS.md</code>에 "AI는 대화, 미션, 결과지 문장만 쓴다"로 고쳐 두었습니다.</p>
+
+  <!-- 3 -->
+  <h2 id="sample">3. 결과지 예시 (모바일 375px)</h2>
+  <div class="phone">
+    <div class="couple">♨️ 온천 커플</div>
+    <div class="score">94점</div>
+    <div class="head">산타가 먼저 찜해 둔 사이예요</div>
+    <div class="person">
+      <div><b>지수</b> · 눈<br><span class="sub">임수, 큰 바다</span></div>
+      <div class="bars">
+        <span class="bar" style="background:#4b9b6e">1</span><span class="bar" style="background:#d9534f">0</span><span class="bar" style="background:#c99a5b">1</span><span class="bar" style="background:#9aa3ad">1</span><span class="bar" style="background:#4a7fc1">3</span>
+      </div>
+    </div>
+    <div class="person">
+      <div><b>도윤</b> · 벽난로<br><span class="sub">병화, 한낮의 해</span></div>
+      <div class="bars">
+        <span class="bar" style="background:#4b9b6e">2</span><span class="bar" style="background:#d9534f">3</span><span class="bar" style="background:#c99a5b">1</span><span class="bar" style="background:#9aa3ad">0</span><span class="bar" style="background:#4a7fc1">0</span>
+      </div>
+    </div>
+    <p class="fine" style="text-align:right;margin:0">트리 · 벽난로 · 쿠키 · 종 · 눈</p>
+    <div class="point good"><b>✓ 지수님에게 없는 벽난로</b>좋아해도 티를 안 내던 지수님 곁에, 벽난로를 3개 가진 도윤님이 있어요.</div>
+    <div class="point good"><b>✓ 합치면 다섯 기운이 다 있어요</b>둘이 만나면 빈 기운이 없어요.</div>
+    <div class="point care"><b>! 눈이 벽난로 불을 꺼뜨려요</b>오행으로는 수극화. 긴장감이 설렘이 되기도 해요.</div>
+    <div class="point care"><b>! 하루 리듬이 달라요</b>약속 시간부터 맞춰 보세요.</div>
+    <div class="tip">속도만 맞추면 누구보다 단단해져요 🎁</div>
+    <div class="fine">점수는 다섯 기운의 균형, 서로 채워주는 기운, 사물 관계로 계산했어요. 재미로 보는 궁합이에요.</div>
+  </div>
+  <p class="sub" style="text-align:center">초록은 끌리는 점, 빨강은 조심할 점입니다. 문장은 AI가 쓰고 ✓와 ! 항목의 근거는 코드가 정합니다.</p>
+
+  <!-- 4 -->
+  <h2 id="see">4. 누가 무엇을 보나</h2>
+  <div class="scroll">
+  <table>
+    <tr><th></th><th>트리 주인</th><th>걸린 사람 본인</th><th>아직 안 걸린 방문자</th></tr>
+    <tr><td><b>트리 TOP 3</b></td><td class="ok">이름까지 보임</td><td class="mid">내 이름만 보임<br>나머지는 "익명의 눈"</td><td class="mid">모두 익명</td></tr>
+    <tr><td><b>내 결과지</b></td><td class="ok">모든 짝</td><td class="ok">내 짝</td><td class="no">없음</td></tr>
+    <tr><td><b>남의 결과지</b></td><td class="ok">모든 짝</td><td class="mid">TOP 3만, 이름 가림</td><td class="mid">TOP 3만, 이름 가림</td></tr>
+    <tr><td><b>명예의 전당</b></td><td colspan="3">모두 같음: 커플 이름, 점수, 사물만. 이름 없음</td></tr>
+    <tr><td><b>생일</b></td><td colspan="3" class="no">아무도 못 봄. 서버에도 저장하지 않음. AI에도 보내지 않음</td></tr>
+  </table>
+  </div>
+  <p class="sub">낮은 점수는 본인 것만 볼 수 있습니다. 주인인지 걸린 사람인지는 로그인 없이 <b>쿠키</b>로 알아봅니다(트리마다 따로).</p>
+
+  <!-- 5 -->
+  <h2 id="api">5. API 목록</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>주소</th><th>하는 일</th><th>보내는 값 → 받는 값</th><th>상태</th></tr>
+    <tr><td><code>POST /api/saju</code></td><td>진단서</td><td><code>BirthInput</code> → <code>SajuResult</code></td><td class="ok">완료</td></tr>
+    <tr><td><code>POST /api/trees</code></td><td>내 트리 만들기</td><td><code>JoinInput</code> → <code>{ code }</code></td><td class="ok">완료</td></tr>
+    <tr><td><code>GET /api/trees/[code]</code></td><td>트리 보기, TOP 3</td><td>→ <code>TreeView</code></td><td class="ok">완료</td></tr>
+    <tr><td><code>POST /api/trees/[code]/members</code></td><td>트리에 걸리기</td><td><code>JoinInput</code> → <code>{ memberId, pair }</code></td><td class="ok">완료</td></tr>
+    <tr><td><code>GET /api/reports/[code]/[pairId]</code></td><td>결과지</td><td>→ <code>PairReport</code></td><td class="mid">완료, AI 회사만 정하면 됨</td></tr>
+    <tr><td><code>GET /api/ranking</code></td><td>명예의 전당</td><td>→ <code>FameEntry[]</code></td><td class="ok">완료</td></tr>
+    <tr><td><code>POST /api/rooms</code></td><td>단톡방 방 만들기</td><td><code>{ name, member }</code> → <code>{ code }</code></td><td class="ok">완료</td></tr>
+    <tr><td><code>GET /api/rooms/[code]</code></td><td>방 순위판</td><td>→ <code>RoomView</code></td><td class="ok">완료</td></tr>
+    <tr><td><code>POST /api/rooms/[code]/members</code></td><td>방 들어오기</td><td><code>JoinInput</code> → <code>{ memberId }</code></td><td class="ok">완료</td></tr>
+    <tr><td><code>POST /api/ai/date</code>, <code>/mission</code></td><td>1위 AI 데이트, 미션</td><td><code>{ code }</code> → <code>DateScene</code>, <code>Mission</code></td><td class="mid">진행 중</td></tr>
+  </table>
+  </div>
+  <p class="sub">자세한 약속은 <code>docs/API.md</code>, 모양은 <code>src/shared/types.ts</code>에 있습니다. 코드가 <code>demo</code>면 DB 없이 가짜 데이터(<code>mockTree</code>, <code>mockReport</code>, <code>mockFame</code>)를 돌려줘서 프론트는 바로 붙여볼 수 있습니다. 실패하면 <code>{ error: "안내 문구" }</code>가 옵니다.</p>
+
+  <!-- 6 -->
+  <h2 id="todo">6. 남은 일 (누가 해도 돼요)</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>할 일</th><th>어디</th><th>참고</th></tr>
+    <tr><td><b>Supabase 테이블 만들기</b></td><td><code>supabase/schema.sql</code></td><td>SQL Editor에 붙여넣고 실행. 이게 돼야 진짜 트리가 저장돼요</td></tr>
+    <tr><td><b>내 트리 화면</b> (주인, 처음 온 사람, 걸린 사람)</td><td><code>/tree/[code]</code></td><td><code>GET /api/trees/[code]</code>의 <code>viewer</code>로 나눔. <code>demo</code>로 먼저</td></tr>
+    <tr><td><b>트리 만들기, 걸리기 연결</b></td><td><code>/start</code> 마지막 단계</td><td><code>/start</code>는 <code>POST /api/trees</code>, <code>/start?tree=코드</code>는 <code>POST /api/trees/코드/members</code></td></tr>
+    <tr><td><b>QR 보여주기</b></td><td>공유 화면</td><td><code>qrcode.react</code> 설치해 둠. <code>&lt;QRCodeSVG value={트리 주소} /&gt;</code></td></tr>
+    <tr><td><b>결과지 화면</b></td><td><code>/report/[code]/[pairId]</code></td><td>위 3번 예시처럼. 처음 열 때 로딩 표시</td></tr>
+    <tr><td><b>명예의 전당 화면</b></td><td><code>/ranking</code></td><td><code>GET /api/ranking</code>. 비어 있으면 "첫 1등이 되어보세요"</td></tr>
+    <tr><td><b>결과지 AI 연결</b></td><td><code>src/lib/report/model.ts</code></td><td>AI 회사와 키를 정하면 함수 하나만 채움</td></tr>
+    <tr><td><b>방 화면을 진짜 API에 연결</b></td><td><code>/room</code></td><td>API는 완성. 지금은 가짜 데이터</td></tr>
+    <tr><td><b>배포</b></td><td>Vercel</td><td>환경 변수 <code>SUPABASE_URL</code>, <code>SUPABASE_SECRET_KEY</code>, AI 키</td></tr>
+  </table>
+  </div>
+
+  <!-- 7 -->
+  <h2 id="talk">7. 의논할 것</h2>
+  <ul class="check">
+    <li><span class="badge" style="background:var(--purple)">결정</span><b>결과지 AI는 어디 걸 쓸까요?</b> 키를 누가 만들고, Vercel에 넣을지 정해야 해요.</li>
+    <li><span class="badge" style="background:var(--purple)">결정</span><b>첫 화면의 주인공은 트리인가요, 단톡방인가요?</b> <code>/start</code> 마지막 버튼을 "내 트리 만들기" 하나로 할지, "단톡방 순위"도 같이 둘지.</li>
+    <li><span class="badge" style="background:var(--purple)">결정</span><b>명예의 전당을 10위까지 보여도 될까요?</b> 원래 규칙은 "순위는 3위까지". 이름 없이 높은 점수만 모으니 10위로 했어요.</li>
+    <li><span class="badge" style="background:var(--purple)">결정</span><b>남의 결과지를 어디까지 열까요?</b> 지금은 3위 안과 명예의 전당만, 이름은 가림.</li>
+    <li><span class="badge" style="background:var(--purple)">결정</span><b>트리 주인이 다른 폰에서 들어오면?</b> 지금은 쿠키라 처음 만든 폰에서만 주인이에요. 시간이 남으면 "관리 링크"를 따로 줄 수 있어요.</li>
+    <li><span class="badge" style="background:var(--purple)">나중에</span>몰래 걸기, 이브 자정 공개(와이어프레임 10~12, 16번)는 이번엔 빼도 될까요?</li>
+    <li><span class="badge" style="background:var(--purple)">공유</span>담당 파일 검사를 없앴어요. 같은 파일을 둘이 크게 고치기 전에 채팅에 한 줄 알려주세요.</li>
+  </ul>
+</main>
+</body>
+</html>

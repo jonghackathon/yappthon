@@ -30,6 +30,8 @@ export type Member = {
   id: string;
   nickname: string;
   element: Element;
+  /** 이름을 가린 사람이면 true. nickname에 "익명의 눈"처럼 사물 이름이 들어 있다 */
+  masked?: boolean;
 };
 
 /** C가 계산하는 두 사람의 궁합 */
@@ -41,7 +43,12 @@ export type MatchResult = {
   badReason: string;
 };
 
-export type RankedPair = MatchResult & { a: Member; b: Member };
+export type RankedPair = MatchResult & {
+  /** 결과지 주소에 쓴다: /api/reports/[code]/[pairId] */
+  pairId: string;
+  a: Member;
+  b: Member;
+};
 
 /** D의 GET /api/rooms/[code] 응답 */
 export type RoomView = {
@@ -78,4 +85,71 @@ export type Mission = {
   reason: string;
   /** 단톡방에 붙여넣을 말 */
   shareText: string;
+};
+
+/** D의 GET /api/trees/[code] 응답. 트리 주인과 걸린 사람 사이의 궁합만 센다. */
+export type TreeView = {
+  code: string;
+  /** "지수님의 트리" */
+  name: string;
+  owner: Member;
+  /** owner 트리 주인, guest 이미 걸린 사람, visitor 아직 안 걸린 사람 */
+  viewer: "owner" | "guest" | "visitor";
+  /** 걸린 사람. 주인이 아니면 나를 뺀 이름이 가려져 있다 */
+  guests: Member[];
+  /** 주인과 걸린 사람의 궁합 3위까지. a가 주인이다 */
+  top: RankedPair[];
+  /** 걸린 사람이 보는 나와 주인의 궁합. 그 밖에는 null */
+  myPair: RankedPair | null;
+};
+
+/** 결과지에서 한 사람의 사주 풀이. 생일과 기둥 글자는 들어 있지 않다. */
+export type ReportPerson = {
+  member: Member;
+  /** 태어난 날의 첫 글자 풀이. 예: "임수, 큰 바다" */
+  dayMaster: string;
+  /** 사물 한 줄. 예: "조용히 스며드는 사람" */
+  summary: string;
+  counts: Record<Element, number>;
+  /** 하나도 없는 기운 */
+  missing: Element[];
+};
+
+export type ReportPoint = {
+  /** good 끌리는 점, care 조심할 점, info 풀이 */
+  tone: "good" | "care" | "info";
+  title: string;
+  body: string;
+};
+
+/** D의 GET /api/reports/[code]/[pairId] 응답. 코드가 사주 규칙으로 만든다. */
+export type PairReport = {
+  pair: RankedPair;
+  /** pair.a, pair.b 순서 */
+  people: [ReportPerson, ReportPerson];
+  /** 두 사람의 기운을 합친 개수 */
+  combined: Record<Element, number>;
+  /** help 돕는 사이, same 닮은 사이, clash 다투는 사이 */
+  relation: "help" | "same" | "clash";
+  /** 결과지 맨 위 한 줄 */
+  headline: string;
+  /** 왜 잘 맞는지, 어디서 부딪히는지. 3~6개 */
+  points: ReportPoint[];
+  /** 마지막 한마디 */
+  tip: string;
+  /** 점수를 어떻게 냈는지 */
+  howScored: string;
+  /** 보고 있는 사람이 이 짝의 한 사람이면 true */
+  mine: boolean;
+};
+
+/** D의 GET /api/ranking 응답 한 줄. 이름은 넣지 않는다. */
+export type FameEntry = {
+  rank: number;
+  /** 트리 코드. /tree/[code]로 들어가 볼 수 있다 */
+  code: string;
+  pairId: string;
+  coupleName: string;
+  score: number;
+  elements: [Element, Element];
 };
