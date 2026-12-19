@@ -18,7 +18,7 @@ const SUMMARY: Record<Element, string> = {
   snow: "조용히 스며드는 사람",
 };
 
-const WITHOUT: Record<Element, string> = {
+export const WITHOUT: Record<Element, string> = {
   tree: "먼저 시작하는 게 어려워요",
   fire: "좋아해도 티를 안 내요",
   cookie: "마음이 자주 바뀌어요",
@@ -27,7 +27,7 @@ const WITHOUT: Record<Element, string> = {
 };
 
 /** 많을 때 드러나는 모습 */
-const MANY: Record<Element, string> = {
+export const MANY: Record<Element, string> = {
   tree: "계획을 세우면 끝까지 밀고 가요",
   fire: "같이 있으면 분위기가 금방 달아올라요",
   cookie: "약속을 잘 지키고 오래 가요",
