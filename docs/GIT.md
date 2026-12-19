@@ -39,7 +39,7 @@ git push origin HEAD
 gh pr create --base develop --fill
 ```
 
-4. PR에 바뀐 점, 확인한 방법, 다른 담당이 알아야 할 점을 한 줄씩 쓴다.
+4. PR에 바뀐 점, 확인한 방법, 다른 사람이 알아야 할 점을 한 줄씩 쓴다.
 
 이미 열린 PR이 있으면 새로 만들지 않는다. 같은 브랜치에 올리면 자동으로 더해진다.
 
@@ -47,8 +47,8 @@ gh pr create --base develop --fill
 
 | 충돌한 파일 | 하는 일 |
 |---|---|
-| 내 담당 | 양쪽 내용을 읽고 합친 뒤 빌드를 확인한다 |
-| 다른 담당 | `develop` 쪽을 그대로 쓴다: `git checkout --theirs -- 파일` |
+| 대부분의 파일 | 양쪽 내용을 읽고 합친 뒤 빌드를 확인한다. 남이 고친 부분을 지우지 않는다 |
+| 잘 모르는 남의 코드 | `develop` 쪽을 그대로 쓴다: `git checkout --theirs -- 파일` |
 | `package-lock.json` | `develop` 쪽을 쓰고 `npm install`을 다시 한다 |
 | `src/shared/types.ts` | 멈추고 종태에게 묻는다 |
 
@@ -63,8 +63,8 @@ gh pr create --base develop --fill
 1. 열린 PR을 모두 본다: `gh pr list --base develop`
 2. PR마다 바뀐 파일과 검사 결과를 본다: `gh pr diff 번호 --name-only`, `gh pr checks 번호`
 3. 같은 파일을 두 PR이 고쳤는지, `src/shared/types.ts`의 약속과 맞는지 확인한다.
-4. 문제가 있으면 합치지 않는다. 담당자에게 보낼 말을 써준다. 담당자의 코드를 대신 고치지 않는다.
-5. 남이 기다리는 것부터 **하나씩** 합친다. 공통 약속과 패키지(D) → 공통 디자인(A) → 계산 함수(C) → 나머지
+4. 문제가 있으면 합치지 않고, 올린 사람에게 보낼 말을 써준다. 급하면 직접 고쳐도 되지만 올린 사람에게 알린다.
+5. 남이 기다리는 것부터 **하나씩** 합친다. 공통 약속과 패키지 → 공통 디자인 → 계산과 API → 화면
 
 ```bash
 gh pr merge 번호 --merge
@@ -90,5 +90,5 @@ gh pr merge develop --merge
 
 ## 자동 검사
 
-- 커밋할 때: 내 이름 브랜치인지, 내 담당 파일인지 확인한다.
-- PR을 올리면: 담당 파일, lint, 빌드를 GitHub에서 다시 확인한다. 빨간 표시가 있으면 합치지 않는다.
+- PR을 올리면 GitHub에서 lint와 빌드를 확인한다. 빨간 표시가 있으면 합치지 않는다.
+- `main`에는 `develop`만 합칠 수 있다.
