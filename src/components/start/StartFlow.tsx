@@ -53,7 +53,7 @@ export function StartFlow({ room, tree = null }: { room: string | null; tree?: s
 
   return (
     <PlanStep
-      onDone={(plan) => {
+      onDone={async (plan) => {
         const join: JoinInput = { ...input, plan };
         if (tree) {
           // 트리 화면이 이 값을 꺼내 본문으로 보낸다. tree가 "new"면 내 트리를 만든다.
@@ -62,8 +62,19 @@ export function StartFlow({ room, tree = null }: { room: string | null; tree?: s
           return;
         }
         if (room) {
-          // TODO: POST /api/rooms/{room}/members 에 join 을 본문으로 보낸다.
-          router.push(`/room/${room}`);
+          // 방에 들어간다. 생일은 본문으로만 보낸다. 실패하면 생일 입력으로 돌아가 문구를 보여준다.
+          try {
+            const res = await fetch(`/api/rooms/${encodeURIComponent(room)}/members`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(join),
+            });
+            if (!res.ok) throw new Error((await res.json().catch(() => null))?.error);
+            router.push(`/room/${encodeURIComponent(room)}`);
+          } catch (e) {
+            setError((e instanceof Error && e.message) || "방에 들어가지 못했어요. 잠시 후 다시 시도해 주세요.");
+            setStep("birth");
+          }
           return;
         }
         sessionStorage.setItem("joinInput", JSON.stringify(join));

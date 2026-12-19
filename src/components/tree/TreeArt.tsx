@@ -4,21 +4,18 @@ import type { Element, Member, TreeView } from "@/shared/types";
 import { ELEMENT_NAME } from "@/components/room/Parts";
 import "./tree.css";
 
-/** 장식 자리. 배경 그림(bg-tree.webp, 2:3)의 전구 위치를 %로 적었다. 위에서부터 고르게 채운다. */
+/** 장식 자리. 배경 그림(bg-tree.webp, 2:3)의 전구 위치를 %로 적었다. 트리가 꽉 차지 않게 6자리만 쓴다. */
 const SLOTS: [number, number][] = [
   [50, 31],
   [41, 51.5],
   [58.5, 51.5],
-  [50, 73],
-  [35.5, 29],
-  [64, 29],
-  [27, 48.5],
-  [73, 48.5],
-  [32.5, 72],
-  [67.5, 72],
-  [18, 69],
-  [82, 69],
+  [28, 70],
+  [72, 70],
+  [50, 71],
 ];
+
+/** 트리에 거는 사람 수. 나머지는 순위에서 본다. */
+export const TREE_MAX = SLOTS.length;
 
 const charImage = (e: Element) => `/characters/char-${e}.webp`;
 
@@ -53,57 +50,63 @@ function Bauble({ member, mine }: { member: Member; mine: boolean }) {
 /** 트리 그림. 주인은 꼭대기에, 걸린 사람은 장식으로 달린다. 장식을 누르면 그 사람과 주인의 결과지로 간다. */
 export function TreeArt({ tree }: { tree: TreeView }) {
   const mineId = tree.myPair?.b.id;
-  const over = tree.guests.length > SLOTS.length;
-  // 자리가 모자라면 마지막 자리는 "+N"으로 쓴다. 내 장식은 꼭 보이게 맨 앞에 둔다.
-  const ordered = mineId ? [...tree.guests].sort((a, b) => Number(b.id === mineId) - Number(a.id === mineId)) : tree.guests;
-  const shown = ordered.slice(0, over ? SLOTS.length - 1 : SLOTS.length);
+  // 점수가 높은 순(ranking 순서)으로 6명까지 건다. 내가 6위 밖이면 마지막 자리에 나를 건다.
+  const byId = new Map(tree.guests.map((g) => [g.id, g]));
+  const ranked = tree.ranking.map((p) => byId.get(p.b.id) ?? p.b);
+  const top = ranked.slice(0, TREE_MAX);
+  const mine = mineId ? ranked.find((g) => g.id === mineId) : undefined;
+  const shown = mine && !top.some((g) => g.id === mineId) ? [...top.slice(0, TREE_MAX - 1), mine] : top;
+  const rest = tree.guests.length - shown.length;
   const pairOf = new Map(tree.ranking.map((p) => [p.b.id, p.pairId]));
-  const place = ([x, y]: [number, number], i: number) => ({ left: `${x}%`, top: `${y}%`, animationDelay: `${i * 90}ms` });
+  const place = ([x, y]: [number, number], i: number) => ({
+    left: `${x}%`,
+    top: `${y}%`,
+    animationDelay: `${i * 90}ms`,
+  });
 
   return (
-    <div className="relative mx-auto aspect-[2/3] w-full max-w-[340px] overflow-hidden rounded-[20px]">
-      <Image src="/characters/bg-tree.webp" alt="" fill unoptimized priority className="object-cover" />
-      <div className="absolute top-[0.5%] left-1/2 flex w-[22%] -translate-x-1/2 flex-col items-center">
-        <Image
-          src={charImage(tree.owner.element)}
-          alt={`트리 주인 ${tree.owner.nickname}님`}
-          width={120}
-          height={120}
-          unoptimized
-          priority
-          className="h-auto w-full"
-        />
-        <span className="-mt-2 max-w-[160%] truncate rounded-full bg-gold px-2 text-[11px] leading-[18px] font-bold text-ink">
-          {tree.owner.nickname}
-        </span>
-      </div>
-      {shown.map((m, i) => {
-        const pairId = pairOf.get(m.id);
-        const className = "absolute w-[15%] -translate-x-1/2 -translate-y-[12%]";
-        const bauble = <Bauble member={m} mine={m.id === mineId} />;
-        return pairId ? (
-          <Link
-            key={m.id}
-            href={`/report/${encodeURIComponent(tree.code)}/${encodeURIComponent(pairId)}`}
-            aria-label={`${tree.owner.nickname}님과 ${m.nickname}님의 결과지 보기`}
-            className={className}
-            style={place(SLOTS[i], i)}
-          >
-            {bauble}
-          </Link>
-        ) : (
-          <div key={m.id} className={className} style={place(SLOTS[i], i)}>
-            {bauble}
-          </div>
-        );
-      })}
-      {over && (
-        <div
-          className="absolute grid aspect-square w-[15%] -translate-x-1/2 -translate-y-[12%] place-items-center rounded-full bg-gold font-jua text-ink"
-          style={place(SLOTS[SLOTS.length - 1], 0)}
-        >
-          +{tree.guests.length - shown.length}
+    <div className="mx-auto w-full max-w-[340px]">
+      <div className="relative aspect-[2/3] w-full overflow-hidden rounded-[20px]">
+        <Image src="/characters/bg-tree.webp" alt="" fill unoptimized priority className="object-cover" />
+        <div className="absolute top-[0.5%] left-1/2 flex w-[22%] -translate-x-1/2 flex-col items-center">
+          <Image
+            src={charImage(tree.owner.element)}
+            alt={`트리 주인 ${tree.owner.nickname}님`}
+            width={120}
+            height={120}
+            unoptimized
+            priority
+            className="h-auto w-full"
+          />
+          <span className="-mt-2 max-w-[160%] truncate rounded-full bg-gold px-2 text-[11px] leading-[18px] font-bold text-ink">
+            {tree.owner.nickname}
+          </span>
         </div>
+        {shown.map((m, i) => {
+          const pairId = pairOf.get(m.id);
+          const className = "absolute w-[15%] -translate-x-1/2 -translate-y-[12%]";
+          const bauble = <Bauble member={m} mine={m.id === mineId} />;
+          return pairId ? (
+            <Link
+              key={m.id}
+              href={`/report/${encodeURIComponent(tree.code)}/${encodeURIComponent(pairId)}`}
+              aria-label={`${tree.owner.nickname}님과 ${m.nickname}님의 결과지 보기`}
+              className={className}
+              style={place(SLOTS[i], i)}
+            >
+              {bauble}
+            </Link>
+          ) : (
+            <div key={m.id} className={className} style={place(SLOTS[i], i)}>
+              {bauble}
+            </div>
+          );
+        })}
+      </div>
+      {rest > 0 && (
+        <p className="mt-2 text-center text-[13px] opacity-80">
+          나머지 {rest}명은 아래 순위에서 볼 수 있어요
+        </p>
       )}
     </div>
   );
