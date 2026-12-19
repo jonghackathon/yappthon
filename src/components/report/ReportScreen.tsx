@@ -170,6 +170,7 @@ function Story({ report, code, pairId }: { report: PairReport; code: string; pai
   const total = report.points.length;
   const [shown, setShown] = useState(start.picked ? total : 1);
   const [copied, setCopied] = useState(false);
+  const [unlocked, setUnlocked] = useState(false);
 
   const next = useCallback(() => {
     if (scene === POINTS_SCENE && shown < total) setShown(shown + 1);
@@ -241,9 +242,18 @@ function Story({ report, code, pairId }: { report: PairReport; code: string; pai
             <PersonCard key={p.member.id} person={p} animate={false} delay={0} />
           ))}
         </div>
-        {report.points.map((p, i) => (
+        {report.points.slice(0, 2).map((p, i) => (
           <PointCard key={i} point={p} people={[report.pair.a, report.pair.b]} animate={false} />
         ))}
+        {report.points.length > 2 && (
+          <PremiumPoints
+            points={report.points.slice(2)}
+            people={[report.pair.a, report.pair.b]}
+            unlocked={unlocked}
+            onUnlock={() => setUnlocked(true)}
+            animate={false}
+          />
+        )}
         <TipBlock report={report} dark={false} />
         {actions}
       </div>
@@ -300,7 +310,9 @@ function Story({ report, code, pairId }: { report: PairReport; code: string; pai
             <ScoreBlock report={report} animate count={!start.still} />
           </Center>
         )}
-        {scene === POINTS_SCENE && <Points report={report} shown={shown} />}
+        {scene === POINTS_SCENE && (
+          <Points report={report} shown={shown} unlocked={unlocked} onUnlock={() => setUnlocked(true)} />
+        )}
         {scene === LAST && (
           <Center>
             <Char who="santa" size={120} className="rp-hop self-center" />
@@ -561,18 +573,89 @@ function PointCard({ point, people, animate }: { point: ReportPoint; people: Mem
   );
 }
 
+function PremiumPoints({
+  points,
+  people,
+  unlocked,
+  onUnlock,
+  animate,
+}: {
+  points: ReportPoint[];
+  people: Member[];
+  unlocked: boolean;
+  onUnlock: () => void;
+  animate: boolean;
+}) {
+  if (!points.length) return null;
+  if (unlocked) {
+    return (
+      <>
+        {points.map((p, i) => (
+          <PointCard key={i} point={p} people={people} animate={animate} />
+        ))}
+      </>
+    );
+  }
+  return (
+    <div className="relative overflow-hidden rounded-[20px]">
+      <div className="pointer-events-none flex flex-col gap-3 select-none blur-[6px]">
+        {points.map((p, i) => (
+          <PointCard key={i} point={p} people={people} animate={false} />
+        ))}
+      </div>
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-[20px] bg-white/65 px-5 text-center backdrop-blur-[1px]">
+        <span className="rounded-full bg-gold px-2.5 py-0.5 text-[12px] font-bold text-ink">프리미엄 심화 풀이</span>
+        <p className="font-jua text-lg text-ink">
+          숨겨진 궁합 메모 {points.length}개 더 보기
+        </p>
+        <p className="text-xs text-sub">싸울 때 패턴 · 화해 치트키 · 숨은 만세력 풀이</p>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onUnlock();
+          }}
+          className={`${btn} mt-1 max-w-[240px] bg-gold text-ink shadow-[0_4px_0_#d99b1e]`}
+        >
+          🔒 990원으로 바로 열기
+        </button>
+      </div>
+    </div>
+  );
+}
+
 /** 5. 메모를 한 장씩 */
-function Points({ report, shown }: { report: PairReport; shown: number }) {
+function Points({
+  report,
+  shown,
+  unlocked,
+  onUnlock,
+}: {
+  report: PairReport;
+  shown: number;
+  unlocked: boolean;
+  onUnlock: () => void;
+}) {
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end", behavior: "smooth" });
-  }, [shown]);
+  }, [shown, unlocked]);
+  const visible = report.points.slice(0, shown);
+  const freePoints = visible.slice(0, 2);
+  const paidPoints = visible.slice(2);
   return (
     <>
       <h2 className="text-center text-[21px]">산타가 장부에 적어 둔 메모</h2>
-      {report.points.slice(0, shown).map((p, i) => (
+      {freePoints.map((p, i) => (
         <PointCard key={i} point={p} people={[report.pair.a, report.pair.b]} animate />
       ))}
+      <PremiumPoints
+        points={paidPoints}
+        people={[report.pair.a, report.pair.b]}
+        unlocked={unlocked}
+        onUnlock={onUnlock}
+        animate
+      />
       {shown < report.points.length && (
         <p className="rp-blink text-center text-[13px] text-sub">눌러서 다음 메모를 펼쳐 보세요</p>
       )}

@@ -1,4 +1,7 @@
-import { Button, Card, ELEMENTS, ElementIcon, Gap, Screen } from "@/components/ui";
+"use client";
+
+import { useState } from "react";
+import { Button, Card, ELEMENTS, ElementIcon, Gap, Screen, Tag } from "@/components/ui";
 import type { Expression } from "@/components/ui/ElementIcon";
 import { diagnose } from "@/lib/saju/diagnosis";
 import type { Element, SajuResult } from "@/shared/types";
@@ -16,6 +19,7 @@ const DIAGNOSIS: Record<Element, { why: string; good: string; face: Expression }
 
 /** 3. 솔로 사유 진단서 */
 export function DiagnosisStep({ nickname, saju, onNext }: { nickname: string; saju: SajuResult; onNext: () => void }) {
+  const [unlocked, setUnlocked] = useState(false);
   const text = DIAGNOSIS[saju.element];
   const more = diagnose(saju);
   const order = Object.keys(OHAENG) as Element[];
@@ -75,6 +79,36 @@ export function DiagnosisStep({ nickname, saju, onNext }: { nickname: string; sa
           <b>잘 맞는 사람</b>
           <p>{more.match}</p>
         </div>
+      </Card>
+
+      {/* 부분 유료화: 심화 사주 풀이 (버튼 클릭 시 즉시 해제) */}
+      <Card className="relative overflow-hidden border-gold/80 text-[13px]">
+        <div className="mb-2 flex items-center justify-between">
+          <b className="text-sm text-deep">✨ 산타의 심화 사주 풀이</b>
+          <Tag>{unlocked ? "열림" : "프리미엄"}</Tag>
+        </div>
+        <div className={`grid gap-2.5 transition duration-300 ${unlocked ? "" : "pointer-events-none select-none blur-[5px]"}`}>
+          <div>
+            <b>타고난 일간 성격 · {more.premium.stemTitle}</b>
+            <p>{more.premium.stemDesc}</p>
+          </div>
+          <div>
+            <b>배우자궁이 말하는 이상형</b>
+            <p>{more.premium.spouseDesc}</p>
+          </div>
+          <div>
+            <b>올겨울 연애 치트키</b>
+            <p>{more.premium.loveTip}</p>
+          </div>
+        </div>
+        {!unlocked && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white/55 px-4 text-center backdrop-blur-[1px]">
+            <p className="font-jua text-base text-ink">10천간 세부 성격 · 배우자궁 이상형</p>
+            <Button variant="gold" onClick={() => setUnlocked(true)} className="min-h-10 max-w-[240px] text-base">
+              🔒 990원으로 바로 열어보기
+            </Button>
+          </div>
+        )}
       </Card>
 
       <Gap />
