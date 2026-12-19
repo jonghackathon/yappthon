@@ -1,39 +1,12 @@
 import "server-only";
-import { mockRoom } from "@/shared/mock";
-import type { RankedPair } from "@/shared/types";
-import { ROOM_MIN, db, dbError, findRoom, getMembers, listMembers, toRanked, topPairs } from "./store";
+import { db, dbError, findRoom } from "./store";
 
-// AI API에서 쓰는 함수. 데이트와 미션의 대상은 항상 1위 짝이다.
+// AI 결과지 글을 저장하고 꺼낸다.
 
-export type AiKind = "date" | "mission" | "report";
+export type AiKind = "report";
 
-export type TopPair = {
-  kind: "room" | "tree";
-  pair: RankedPair;
-  /** pair.a, pair.b가 적은 처량한 계획. 안 적었으면 빈 문자열 */
-  plans: { a: string; b: string };
-};
-
-/** 방이나 트리마다 AI 결과를 저장할 수 있는 횟수. 결과지는 열어본 짝만, 데이트와 미션은 1위가 바뀔 때만 만든다. */
+/** 방이나 트리마다 AI 결과를 저장할 수 있는 횟수. 결과지는 열어본 짝만 만든다. */
 export const AI_LIMIT_PER_ROOM = 60;
-
-/** 1위 짝과 두 사람의 계획. 방이 3명 미만이거나 트리에 걸린 사람이 없으면 null */
-export async function getTopPair(code: string): Promise<TopPair | null> {
-  if (code === "demo") {
-    return { kind: "room", pair: mockRoom.top[0], plans: { a: "귤 까면서 영화 정주행", b: "귤 한 박스 사기" } };
-  }
-  const room = await findRoom(code);
-  if (room.kind === "room" && (await listMembers(room.id)).length < ROOM_MIN) return null;
-  const [first] = await topPairs(room.id, 1);
-  if (!first) return null;
-  const members = await getMembers([first.a_id, first.b_id]);
-  const byId = new Map(members.map((m) => [m.id, m]));
-  return {
-    kind: room.kind,
-    pair: toRanked(first, byId),
-    plans: { a: byId.get(first.a_id)?.plan ?? "", b: byId.get(first.b_id)?.plan ?? "" },
-  };
-}
 
 /** 이 짝으로 이미 만든 AI 결과. 없으면 null */
 export async function loadAiResult<T>(code: string, kind: AiKind, pairId: string): Promise<T | null> {

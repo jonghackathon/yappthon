@@ -1,6 +1,8 @@
-import { Button, Card, ELEMENTS, ELEMENT_ORDER, ElementIcon, Gap, Screen } from "@/components/ui";
+import { Button, Card, ELEMENTS, ElementIcon, Gap, Screen } from "@/components/ui";
 import type { Expression } from "@/components/ui/ElementIcon";
+import { diagnose } from "@/lib/saju/diagnosis";
 import type { Element, SajuResult } from "@/shared/types";
+import { OHAENG, OhaengWheel } from "./OhaengWheel";
 
 // 사물마다 놀리되 장점으로 끝내는 진단 문구
 // 성격은 docs/MANSE.md의 "사물과 기운" 표를 따른다. face는 문구에 어울리는 표정
@@ -15,6 +17,11 @@ const DIAGNOSIS: Record<Element, { why: string; good: string; face: Expression }
 /** 3. 솔로 사유 진단서 */
 export function DiagnosisStep({ nickname, saju, onNext }: { nickname: string; saju: SajuResult; onNext: () => void }) {
   const text = DIAGNOSIS[saju.element];
+  const more = diagnose(saju);
+  const order = Object.keys(OHAENG) as Element[];
+  const total = order.reduce((sum, el) => sum + saju.counts[el], 0);
+  const me = OHAENG[saju.element];
+
   return (
     <Screen tone="cream">
       <Card className="relative pb-5">
@@ -24,9 +31,15 @@ export function DiagnosisStep({ nickname, saju, onNext }: { nickname: string; sa
           <h1 className="text-[23px]">
             {nickname}님은 {ELEMENTS[saju.element].name} 같은 사람
           </h1>
+          <span
+            className="rounded-full px-2.5 py-0.5 text-[13px] font-bold"
+            style={{ color: me.color, background: me.soft }}
+          >
+            타고난 기운 {me.ko}({me.hanja})
+          </span>
         </div>
         {/* 오른쪽 아래 도장이 가리지 않게 비워 둔다 */}
-        <p className="my-2.5 pr-16">{text.why}</p>
+        <p className="my-2.5 pr-16">{text.why} {more.why}</p>
         <p className="pr-16 text-[13px] text-sub">장점: {text.good}</p>
         <div className="absolute right-3 bottom-2.5 grid size-[62px] -rotate-[14deg] place-items-center rounded-full border-[3px] border-red bg-white/90 text-center font-jua text-[15px] leading-tight text-red shadow-xs">
           산타
@@ -35,16 +48,34 @@ export function DiagnosisStep({ nickname, saju, onNext }: { nickname: string; sa
         </div>
       </Card>
 
-      <div className="flex justify-between text-center text-[13px]">
-        {ELEMENT_ORDER.map((el) => (
-          <div key={el} className={`grid justify-items-center gap-0.5 ${saju.counts[el] ? "" : "opacity-30"}`}>
-            <ElementIcon element={el} size={36} />
-            {ELEMENTS[el].name}
-            <b>{saju.counts[el]}</b>
-          </div>
-        ))}
+      {/* 기운 개수는 오행 상생 원으로 보여준다 (종태) */}
+      <div>
+        <p className="text-center text-[13px] font-bold">내 사주의 오행</p>
+        <OhaengWheel counts={saju.counts} me={saju.element} />
+        <p className="text-center text-[12px] text-sub">
+          사주 {total}글자 속 기운의 개수 · 화살표는 서로 살리는 순서
+        </p>
       </div>
-      <p className="text-center text-[13px] text-sub">숫자는 사주에 들어 있는 기운의 개수예요</p>
+
+      {/* 기운 개수에 따라 달라지는 풀이 (재원) */}
+      <Card className="grid gap-2.5 text-[13px]">
+        <div>
+          <b>기운 풀이</b>
+          <p>{more.shape}</p>
+        </div>
+        <div>
+          <b>없는 기운</b>
+          {more.missing.length ? (
+            more.missing.map((m) => <p key={m.element}>{m.text}</p>)
+          ) : (
+            <p>다섯 기운이 다 있어요. 크게 모자란 데가 없어요.</p>
+          )}
+        </div>
+        <div>
+          <b>잘 맞는 사람</b>
+          <p>{more.match}</p>
+        </div>
+      </Card>
 
       <Gap />
       <Button onClick={onNext}>내 트리 만들기</Button>

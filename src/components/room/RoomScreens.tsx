@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ViewTransition } from "react";
 import type { RankedPair, RoomView } from "@/shared/types";
 import { Btn, Card, DemoBadge, Gap, LinkBtn, Obj, Screen, Tag } from "./Parts";
 import { useRoom } from "./useRoom";
@@ -83,12 +84,29 @@ function Wait({ room }: { room: RoomView }) {
 
 function RankRow({ n, pair, code }: { n: number; pair: RankedPair; code: string }) {
   // 줄을 누르면 두 사람의 궁합 결과지로 간다
+  const link = {
+    href: `/report/${encodeURIComponent(code)}/${encodeURIComponent(pair.pairId)}`,
+    "aria-label": `${pair.a.nickname}님과 ${pair.b.nickname}님의 결과지 보기`,
+  };
+  // 1위는 큰 카드로, 점수보다 커플 이름을 크게 보여준다
+  if (n === 1) {
+    return (
+      <Link {...link} className="flex flex-col items-center gap-1 rounded-card bg-gold p-4 text-center shadow-sticker">
+        <Tag className="bg-white">1위</Tag>
+        <div className="flex">
+          <Obj element={pair.a.element} size={92} expression="shy" />
+          <Obj element={pair.b.element} size={92} expression="shy" />
+        </div>
+        <h2 className="text-[30px]">{pair.coupleName}</h2>
+        <b>
+          {pair.a.nickname} × {pair.b.nickname} · {pair.score}점
+        </b>
+        <p className="text-note text-sub">{pair.goodReason}</p>
+      </Link>
+    );
+  }
   return (
-    <Link
-      href={`/report/${encodeURIComponent(code)}/${encodeURIComponent(pair.pairId)}`}
-      aria-label={`${pair.a.nickname}님과 ${pair.b.nickname}님의 결과지 보기`}
-      className={`flex items-center gap-2 rounded-2xl p-2.5 ${n === 1 ? "bg-gold" : "bg-white"}`}
-    >
+    <Link {...link} className="flex items-center gap-2 rounded-2xl bg-white p-2.5 shadow-sticker">
       <b className="w-5 text-center font-jua text-xl">{n}</b>
       <div className="flex">
         <Obj element={pair.a.element} size={34} />
@@ -100,7 +118,7 @@ function RankRow({ n, pair, code }: { n: number; pair: RankedPair; code: string 
         </b>
         <small className="text-sub">{pair.coupleName}</small>
       </span>
-      <b>{pair.score}</b>
+      <b>{pair.score}점</b>
     </Link>
   );
 }
@@ -122,7 +140,10 @@ function Rank({ room, demo }: { room: RoomView; demo: boolean }) {
         붙여놔야 할 두 사람
       </h1>
       {room.top.slice(0, 3).map((pair, i) => (
-        <RankRow key={`${pair.a.id}-${pair.b.id}`} n={i + 1} pair={pair} code={room.code} />
+        // 순위가 바뀌면 줄이 자리를 바꾸며 움직인다. useRoom의 startTransition과 짝이다.
+        <ViewTransition key={`${pair.a.id}-${pair.b.id}`}>
+          <RankRow n={i + 1} pair={pair} code={room.code} />
+        </ViewTransition>
       ))}
       {room.myBest && (
         <Card className="mt-1 bg-sky">
@@ -134,7 +155,6 @@ function Rank({ room, demo }: { room: RoomView; demo: boolean }) {
         </Card>
       )}
       <Gap />
-      <LinkBtn href={`/date/${room.code}`}>1위 분신 데이트 보기</LinkBtn>
       <div className="flex gap-2">
         <LinkBtn href={`/share/${room.code}`} v="white">
           순위 올리기
