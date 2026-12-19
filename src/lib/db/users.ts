@@ -14,6 +14,7 @@ import type {
   UserProfile,
 } from "@/shared/types";
 import { ApiError, BAD_BIRTH } from "./http";
+import { linkTree } from "./mytrees";
 import { CAPACITY, db, dbError, findRoom, hash, issueToken, listMembers, sajuOf } from "./store";
 
 type UserRow = {
@@ -223,7 +224,7 @@ export async function signupUser(body: Record<string, unknown>): Promise<UserPro
   if (error) throw dbError(error);
 
   const row = data as UserRow;
-  await issueSession(row.id);
+  await Promise.all([issueSession(row.id), linkTree(row.id, treeCode, "owner")]);
   return toProfile(row);
 }
 

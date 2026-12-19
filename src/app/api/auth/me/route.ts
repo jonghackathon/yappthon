@@ -1,5 +1,7 @@
 import { getCurrentUser, readJson, respond, updateUserProfile } from "@/lib/db";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   return respond(async () => ({ user: await getCurrentUser() }));
 }

@@ -7,6 +7,7 @@ export type { AiKind } from "./ai";
 export { joinTree, joinTreeWithSaju, parseTreeJoinInput } from "./queue";
 export { liveOnce, subscribe, STREAM_MS } from "./live";
 export { findRoom as findSpace, viewerHash } from "./store";
+export { getMyTrees, isGuestOf, linkTree } from "./mytrees";
 export {
   getCurrentUser,
   getCurrentUserRow,
