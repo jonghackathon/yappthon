@@ -188,11 +188,12 @@ function Story({ report, code, pairId }: { report: PairReport; code: string; pai
   const share = async () => {
     const url = `${window.location.origin}/report/${encodeURIComponent(code)}/${encodeURIComponent(pairId)}`;
     const text = `${report.pair.a.nickname} × ${report.pair.b.nickname}, ${report.pair.coupleName} ${report.pair.score}점! 재미로 보는 궁합이에요.`;
+    const message = `${text}\n\n${url}`;
     if (navigator.share) {
-      await navigator.share({ text, url }).catch(() => {});
+      await navigator.share({ text: message }).catch(() => {});
       return;
     }
-    await navigator.clipboard?.writeText(`${text}\n${url}`).catch(() => {});
+    await navigator.clipboard?.writeText(message).catch(() => {});
     setCopied(true);
   };
   const back = () => (window.history.length > 1 ? router.back() : router.push("/"));
