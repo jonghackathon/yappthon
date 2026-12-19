@@ -27,7 +27,7 @@
 - **자리**: 발표장 QR(`/tree/[code]?seat=1`)로 들어오면 `seat: { team: 1~30, seat: 1~4 }`를 보낸다. 이미 누가 고른 자리면 `409`. 동시에 같은 자리를 고르면 먼저 들어간 사람이 갖고, 나중 사람은 자리 없이 들어간다(`seatLost`).
 - **실시간**: 화면은 `src/components/tree/useTreeLive.ts`를 쓴다. 서버 인스턴스마다 트리 하나에 타이머 하나만 DB를 보고 붙은 화면 모두에 보낸다. 걸린 직후에는 새 쿠키로 다시 붙어야 내 순서가 온다(`reconnect()`).
 - **발표 화면**: `/tree/[code]/stage`. 자리 지도, QR, 대기 줄, 순위, 이 방의 기운. `/tree/demo/stage`는 DB 없이 사람이 계속 들어오는 리허설이다.
-- **트리 만들기**: `/start?make=tree`로 들어가 생일을 넣으면 트리를 만들고 `/tree/[code]`로 간다.
+- **트리 만들기**: `/start?tree=new`로 들어가 생일을 넣으면 트리를 만들고 `/tree/[code]`로 간다.
 - 트리 주소: `/tree/[code]`. QR은 이 주소를 `qrcode.react`의 `<QRCodeSVG value={주소} />`로 그린다.
 
 ## 결과지
@@ -75,11 +75,23 @@
 | `src/lib/manse` | 생일 → 네 기둥 |
 | `src/lib/saju` | 네 기둥 → 사물, 기운 개수 |
 | `src/lib/match` | 두 사람 → 점수, 커플 이름 |
-| `src/lib/report/index.ts` | 두 사람 → 결과지 근거와 규칙 문장 |
+| `src/lib/report/manse.ts` | 만세력(일주)으로 찾는 궁합 근거: 십성, 짝의 자리, 천간합, 일지의 합과 충, 신강과 신약, 음양 |
+| `src/lib/report/index.ts` | 다섯 기운으로 찾는 근거, 근거 모으기(`buildEvidence`), 규칙 결과지(`buildReport`) |
 | `src/lib/report/prompt.ts` | 근거 → AI 프롬프트, AI 답 검사, `{A}` `{B}` 이름 채우기 |
-| `src/lib/report/model.ts` | **AI를 정하면 여기만 채운다.** 지금은 null을 돌려준다 |
+| `src/lib/report/model.ts` | 결과지 프롬프트를 AI에 보낸다. `src/lib/ai/model.ts`를 쓴다 |
 | `src/lib/db` | 저장, 조회, 누가 볼 수 있는지. AI 저장(`loadAiResult`, `saveAiResult`, `canCallAi`), 1위 짝 조회(`getTopPair`) |
 | `supabase/schema.sql` | 테이블. Supabase SQL Editor에서 실행한다 |
+
+## 결과지를 AI로 쓰려면
+
+서버 환경 변수 `AI_GATEWAY_API_KEY`와 `AI_GATEWAY_MODEL`이 둘 다 있어야 AI가 쓴다. 없으면 규칙 결과지가 나간다(`.env.example` 참고).
+Vercel AI Gateway 무료 등급에서는 `google/gemini-2.5-flash-lite`가 3초쯤에 답하고 검사를 통과했다. 다른 모델은 크레딧을 사야 열린다.
+
+1. 코드가 일주와 기운 개수로 근거를 찾는다(보통 8~11개, 중요한 순서).
+2. 근거를 전부 프롬프트에 넣어 AI에게 4~6개를 골라 쓰게 한다. 이름은 `{A}`, `{B}`, 생일과 일주의 아래 글자는 보내지 않는다.
+3. 답의 모양과 길이를 검사하고 짝마다 한 번만 저장한다. 실패하거나 10초가 넘으면 규칙 결과지(근거 앞의 6개)를 보여준다.
+
+규칙 검사: `node --experimental-strip-types src/lib/report/report.test.mjs` (Node 22.6 이상)
 
 ## 입력 제한
 

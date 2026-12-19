@@ -109,7 +109,7 @@ export function TreeScreen({ code, seatMode }: { code: string; seatMode: boolean
           <p className="text-center">{tree.capacity - 1}명이 먼저 불을 켰어요. 순위는 함께 볼 수 있어요.</p>
           <Gap />
           <Ranking tree={tree} />
-          <LinkButton variant="gold" href="/start?make=tree">
+          <LinkButton variant="gold" href="/start?tree=new">
             나도 트리 만들기
           </LinkButton>
         </Screen>
@@ -244,7 +244,7 @@ function InView({ tree, me }: { tree: TreeLive; me: Extract<LiveMe, { status: "i
       </LinkButton>
       <Ranking tree={tree} mine={pair.pairId} />
       <p className="text-center text-note">내 친구 중에는 누가 잘 맞을까요?</p>
-      <LinkButton variant="white" href="/start?make=tree">
+      <LinkButton variant="white" href="/start?tree=new">
         나도 트리 만들기
       </LinkButton>
     </Screen>

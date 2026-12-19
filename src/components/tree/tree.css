@@ -1,0 +1,13 @@
+/* 트리 장식의 움직임. 키프레임은 docs/characters/index.html의 drop, swing과 같은 모양이다. */
+
+@keyframes tr-drop { 0% { transform: translateY(-180px) rotate(-8deg); opacity: 0; } 15% { opacity: 1; } 60% { transform: translateY(0) rotate(4deg); } 78% { transform: translateY(-8px) rotate(-2deg); } 100% { transform: translateY(0) rotate(0); } }
+@keyframes tr-swing { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes tr-blink { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+
+.tr-drop { animation: tr-drop 0.8s cubic-bezier(0.4, 0, 0.6, 1) both; }
+.tr-swing { animation: tr-swing 2.6s ease-in-out infinite; transform-origin: 50% 0; }
+.tr-blink { animation: tr-blink 1.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tr-drop, .tr-swing, .tr-blink { animation: none !important; }
+}
