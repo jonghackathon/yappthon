@@ -60,6 +60,19 @@
 | `GET /api/rooms/[code]` | | `RoomView` |
 | `POST /api/rooms/[code]/members` | `JoinInput` | `{ memberId }` |
 
+## 회원과 내 트리
+
+| 방법 | 주소 | 보내는 것 | 받는 것 |
+|---|---|---|---|
+| POST | `/api/auth/signup` | `{ nickname, password, birth, contact?, matchingOpen? }` | `UserProfile`. 내 트리가 자동으로 생긴다 |
+| POST | `/api/auth/login` · `/api/auth/logout` | `{ nickname, password }` | `UserProfile` |
+| GET | `/api/auth/me` | 없음 | `{ user: UserProfile \| null }` |
+| GET | `/api/me/trees` | 없음 | `MyTrees` (내가 만든 트리, 내가 걸린 트리). 로그인 안 했으면 401 |
+| GET/POST | `/api/match` · `/api/match/respond` | `{ targetUserId }` · `{ requestId, action }` | 매칭. 연락처는 양쪽이 수락했을 때만 내려간다 |
+
+로그인한 회원이 트리를 만들거나 걸리면 `user_trees`에 남겨 `/my`에서 모아 본다. 다른 기기에서 이미 걸린 트리에 또 걸리면 409를 돌려준다.
+모든 API 응답에는 `Cache-Control: private, no-store`가 붙는다. 보는 사람마다 내용이 달라서다.
+
 ## 사주와 AI
 
 | 요청 | 보내는 값 | 받는 값 |

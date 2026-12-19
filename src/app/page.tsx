@@ -42,11 +42,9 @@ export default function Home() {
         <div className="flex items-center justify-between rounded-2xl border border-pink/70 bg-white/90 px-3.5 py-2 text-xs shadow-xs">
           <span className="truncate font-bold text-ink">{user.nickname}님 환영해요</span>
           <div className="flex shrink-0 items-center gap-2.5">
-            {user.treeCode && (
-              <Link href={`/tree/${user.treeCode}`} className="font-bold text-pine underline underline-offset-2">
-                내 트리
-              </Link>
-            )}
+            <Link href="/my" className="font-bold text-pine underline underline-offset-2">
+              내 트리
+            </Link>
             <Link href="/match" className="font-bold text-red underline underline-offset-2">
               사주 매칭
             </Link>

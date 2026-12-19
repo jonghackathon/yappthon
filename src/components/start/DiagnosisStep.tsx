@@ -1,6 +1,6 @@
 import { Button, Card, ELEMENTS, ElementIcon, Gap, Screen } from "@/components/ui";
 import type { Expression } from "@/components/ui/ElementIcon";
-import { diagnose } from "@/lib/saju/diagnosis";
+import { MEANING, diagnose } from "@/lib/saju/diagnosis";
 import type { Element, SajuResult } from "@/shared/types";
 import { OHAENG, OhaengWheel } from "./OhaengWheel";
 
@@ -55,6 +55,25 @@ export function DiagnosisStep({ nickname, saju, onNext }: { nickname: string; sa
         <p className="text-center text-[12px] text-sub">
           사주 {total}글자 속 기운의 개수 · 화살표는 서로 살리는 순서
         </p>
+        {/* 오행 뜻과 캐릭터를 이어 준다. 캐릭터는 타고난 기운을 크리스마스 물건으로 바꾼 것 */}
+        <ul className="mt-3 grid gap-1 rounded-2xl bg-white/70 px-3 py-2.5 text-[12px]">
+          {order.map((el) => {
+            const o = OHAENG[el];
+            const mine = el === saju.element;
+            return (
+              <li key={el} className={`flex items-center gap-2 ${mine ? "font-bold" : ""}`}>
+                <span className="w-12 shrink-0 font-bold" style={{ color: o.color }}>
+                  {o.ko}({o.hanja})
+                </span>
+                <span className="flex-1">{MEANING[el]}</span>
+                <span className="shrink-0 text-sub">
+                  {ELEMENTS[el].name}
+                  {mine && " · 나"}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
       </div>
 
       {/* 기운 개수에 따라 달라지는 풀이 (재원) */}

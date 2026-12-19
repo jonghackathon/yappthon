@@ -225,8 +225,19 @@ create table if not exists match_requests (
 create index if not exists match_requests_to on match_requests (to_user_id, status, created_at desc);
 create index if not exists match_requests_from on match_requests (from_user_id, status, created_at desc);
 
+-- 내 트리 모아보기: 회원이 만든 트리(owner)와 걸린 트리(guest)
+create table if not exists user_trees (
+  user_id uuid not null references users (id) on delete cascade,
+  room_id uuid not null references rooms (id) on delete cascade,
+  role text not null check (role in ('owner', 'guest')),
+  created_at timestamptz not null default now(),
+  primary key (user_id, room_id)
+);
+create index if not exists user_trees_user on user_trees (user_id, created_at desc);
+
 alter table users enable row level security;
 alter table match_requests enable row level security;
+alter table user_trees enable row level security;
 
 -- Supabase API가 새 함수를 바로 알아보게 한다.
 notify pgrst, 'reload schema';

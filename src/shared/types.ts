@@ -219,3 +219,15 @@ export type MatchOverview = {
   outgoing: MatchRequestView[];
   matched: MatchRequestView[];
 };
+
+/** 내 트리 모아보기의 한 줄 (회원만) */
+export type MyTree = {
+  code: string;
+  name: string;
+  owner: { nickname: string; element: Element };
+  /** 걸린 사람 수 */
+  count: number;
+  role: "owner" | "guest";
+};
+
+export type MyTrees = { made: MyTree[]; joined: MyTree[] };
