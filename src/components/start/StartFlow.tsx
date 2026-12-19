@@ -74,8 +74,8 @@ export function StartFlow({ room, tree = null }: { room: string | null; tree?: s
           }
           return;
         }
-        sessionStorage.setItem("joinInput", JSON.stringify(join));
-        router.push("/room/new");
+        sessionStorage.setItem("treeJoin:new", JSON.stringify(join));
+        router.push("/tree/new");
       }}
     />
   );
