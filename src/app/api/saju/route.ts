@@ -14,8 +14,8 @@ export async function POST(request: Request) {
 
   try {
     const saju = calculateSaju({ date, time });
-    const dayPillar = calculatePillars(date, time).day;
-    return Response.json({ ...saju, dayPillar });
+    const pillars = calculatePillars(date, time);
+    return Response.json({ ...saju, dayPillar: pillars.day, pillars });
   } catch (error) {
     if (error instanceof RangeError) return Response.json({ error: BAD_INPUT }, { status: 400 });
     throw error;

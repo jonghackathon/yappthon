@@ -3,6 +3,13 @@
 export type Element = "tree" | "fire" | "cookie" | "bell" | "snow";
 
 /** C가 만드는 사주 결과. 생일은 들어 있지 않다. */
+export type SajuPillars = {
+  year: string;
+  month: string;
+  day: string;
+  hour: string | null;
+};
+
 export type SajuResult = {
   /** 내 사물 (일간의 오행) */
   element: Element;
@@ -10,6 +17,8 @@ export type SajuResult = {
   counts: Record<Element, number>;
   /** 태어난 날의 기둥(일주). 10천간·배우자궁 심화 풀이에 사용 */
   dayPillar?: string;
+  /** 사주 4기둥 (내 진단서 표시에만 사용, DB 미저장) */
+  pillars?: SajuPillars;
 };
 
 /** 생일 입력. 서버로 보낼 때만 쓰고 다시 돌려주지 않는다. */
