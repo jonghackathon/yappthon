@@ -10,10 +10,10 @@
 
 ## 할 일
 
-- `src/lib/saju/`: `calculateSaju(birth: BirthInput): SajuResult`
-- `src/lib/match/`: `matchPair(a: SajuResult, b: SajuResult): MatchResult`. 순서를 바꿔도 같은 결과가 나온다. 커플 이름 15개는 `docs/wireframe.html`의 `const P=`에 있다.
+- `src/lib/saju/`: `calculateSaju(birth: BirthInput): SajuResult`. 네 기둥 계산은 준비돼 있다. [MANSE.md](../MANSE.md)의 코드를 쓴다.
+- `src/lib/match/`: `matchPair(a: SajuResult, b: SajuResult): MatchResult`. 순서를 바꿔도 같은 결과가 나온다. [MANSE.md](../MANSE.md)에 시험한 코드와 커플 이름 15개가 있다.
 - 이 두 함수의 빈 틀을 가장 먼저 합친다. D가 기다린다.
-- 만세력 사이트와 5개 이상 비교한다. 1998-11-21(시간 모름)은 트리 1, 벽난로 0, 쿠키 1, 종 1, 눈 3이고 내 사물은 눈이다.
+- 만세력 사이트와 5개 정도 비교한다. 1998-11-21(시간 모름)은 트리 1, 벽난로 0, 쿠키 1, 종 1, 눈 3이고 내 사물은 눈이다.
 - `POST /api/saju` 요청 `BirthInput`, 응답 `SajuResult`
 - `POST /api/ai/date` 요청 `{ code }`, 응답 `DateScene`
 - `POST /api/ai/mission` 요청 `{ code }`, 응답 `Mission`

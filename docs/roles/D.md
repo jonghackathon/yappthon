@@ -2,7 +2,7 @@
 
 ## 고칠 수 있는 파일
 
-A, B, C 담당을 뺀 모든 파일 (`src/app/api/rooms/`, `src/lib/db/`, `src/shared/`, `supabase/`, `package.json`, 설정과 문서)
+A, B, C 담당을 뺀 모든 파일 (`src/app/api/rooms/`, `src/lib/db/`, `src/lib/manse/`, `src/shared/`, `supabase/`, `package.json`, 설정과 문서)
 
 ## 화면
 
