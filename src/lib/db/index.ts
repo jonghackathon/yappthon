@@ -4,6 +4,18 @@ export { addMember, createSpace, findRoom } from "./store";
 export { getFame, getReport, getRoomView, getTreeView } from "./views";
 export { AI_LIMIT_PER_ROOM, canCallAi, loadAiResult, saveAiResult } from "./ai";
 export type { AiKind } from "./ai";
-export { joinTree, parseTreeJoinInput } from "./queue";
+export { joinTree, joinTreeWithSaju, parseTreeJoinInput } from "./queue";
 export { liveOnce, subscribe, STREAM_MS } from "./live";
 export { findRoom as findSpace, viewerHash } from "./store";
+export {
+  getCurrentUser,
+  getCurrentUserRow,
+  getMatchOverview,
+  loginUser,
+  logoutUser,
+  mirrorOwnerToMyTree,
+  requestMatch,
+  respondMatch,
+  signupUser,
+  updateUserProfile,
+} from "./users";
