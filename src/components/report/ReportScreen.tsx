@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties, MouseEvent, ReactNode } from "react";
-import type { Element, PairReport, ReportPerson, ReportPoint } from "@/shared/types";
+import type { Element, Member, PairReport, ReportPerson, ReportPoint } from "@/shared/types";
 import "./report.css";
 
 /**
@@ -21,6 +21,14 @@ const BAR: Record<Element, string> = {
   cookie: "#c98a4b",
   bell: "#ffc94d",
   snow: "#5aa7e0",
+};
+// 흰 카드 위 글자에 쓰는 사물 색. BAR의 종 색은 흰 바탕에서 안 읽혀서 따로 둔다.
+const INK: Record<Element, string> = {
+  tree: "#247a58",
+  fire: "#d93648",
+  cookie: "#b7791f",
+  bell: "#a87400",
+  snow: "#2f5d9e",
 };
 const ORDER: Element[] = ["snow", "fire", "tree", "cookie", "bell"];
 const BARS: Element[] = ["tree", "fire", "cookie", "bell", "snow"];
@@ -234,7 +242,7 @@ function Story({ report, code, pairId }: { report: PairReport; code: string; pai
           ))}
         </div>
         {report.points.map((p, i) => (
-          <PointCard key={i} point={p} animate={false} />
+          <PointCard key={i} point={p} people={[report.pair.a, report.pair.b]} animate={false} />
         ))}
         <TipBlock report={report} dark={false} />
         {actions}
@@ -461,42 +469,94 @@ function CountUp({ to, run }: { to: number; run: boolean }) {
   );
 }
 
-/** 4. 점수 */
+/** 4. 점수. 쿠폰 티켓 모양이다. 위 조각에 점수, 점선 아래 조각에 이유를 적는다. 파인 자리는 report.css */
 function ScoreBlock({ report, animate, count }: { report: PairReport; animate: boolean; count: boolean }) {
-  const { score, goodReason, badReason } = report.pair;
+  const { a, b, score, goodReason, badReason } = report.pair;
+  const people = [a, b];
   const wait = (s: number) => (animate ? { animationDelay: `${s}s` } : undefined);
   const rise = animate ? "rp-rise" : "";
   return (
     <div className="flex flex-col items-center gap-2 text-center">
       <p className="font-jua text-lg">산타가 매긴 궁합 점수는</p>
-      <p className="font-jua leading-none">
-        <span className={animate ? "text-[112px]" : "text-[72px]"}>
-          <CountUp to={score} run={count} />
-        </span>
-        <span className="text-[28px]">점</span>
-      </p>
-      <h2 className={`text-[23px] ${animate ? "rp-pop" : ""}`} style={wait(1.5)}>
-        {report.headline}
-      </h2>
-      <div className={`w-full rounded-[20px] bg-white p-3.5 text-left text-ink ${rise}`} style={wait(1.9)}>
-        <b className="text-[13px] text-pine">끌리는 이유</b>
-        <p>{goodReason}</p>
-      </div>
-      <div className={`w-full rounded-[20px] bg-white p-3.5 text-left text-ink ${rise}`} style={wait(2.2)}>
-        <b className="text-[13px] text-deep">부딪히는 이유</b>
-        <p>{badReason}</p>
+      <div className={`w-full text-ink drop-shadow-[0_6px_0_rgba(58,20,32,0.18)] ${rise}`}>
+        <div className="rp-ticket-top relative rounded-t-[20px] bg-white px-4 pt-4 pb-5">
+          {/* 양옆을 비워서 긴 닉네임이 도장과 겹치지 않게 한다 */}
+          <p className="px-14 text-[13px] font-bold text-sub">
+            {a.nickname}님 × {b.nickname}님
+          </p>
+          <p className="font-jua leading-none text-red">
+            <span className={animate ? "text-[104px]" : "text-[80px]"}>
+              <CountUp to={score} run={count} />
+            </span>
+            <span className="text-[28px]">점</span>
+          </p>
+          <h2 className={`text-[21px] ${animate ? "rp-pop" : ""}`} style={wait(1.5)}>
+            {report.headline}
+          </h2>
+          <span
+            aria-hidden
+            className="absolute top-3 right-3 grid size-[50px] rotate-[14deg] place-items-center rounded-full border-[3px] border-red font-jua text-[13px] leading-tight text-red"
+          >
+            산타
+            <br />
+            인증
+          </span>
+        </div>
+        <div className="rp-ticket-bottom -mt-px flex flex-col gap-2 rounded-b-[20px] bg-white px-4 pb-4 text-left">
+          <div className="border-t-2 border-dashed border-ink/20" />
+          <div className={rise} style={wait(1.9)}>
+            <b className="text-[13px] text-pine">끌리는 이유</b>
+            <p>
+              <Hi text={goodReason} people={people} />
+            </p>
+          </div>
+          <div className={rise} style={wait(2.2)}>
+            <b className="text-[13px] text-deep">부딪히는 이유</b>
+            <p>
+              <Hi text={badReason} people={people} />
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   );
 }
 
-function PointCard({ point, animate }: { point: ReportPoint; animate: boolean }) {
+const ELEMENT_BY_NAME = Object.fromEntries(BARS.map((e) => [NAME[e], e])) as Record<string, Element>;
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * 문장에서 두 사람 이름과 사물 이름에만 사물 색을 입힌다. 나머지 글자는 그대로 둔다. 흰 카드 안에서만 쓴다.
+ * 이름은 "님"이 붙은 것만 칠한다. 한 글자 닉네임이 문장 곳곳에 칠해지지 않게 하려는 것이다.
+ * ponytail: 사물 이름은 앞뒤 글자를 보고 고른다("한눈에", "눈치"는 빼고 "눈은", "눈 기운"은 칠한다). 잘못 칠하면 뒤 글자 목록을 손본다.
+ */
+function Hi({ text, people }: { text: string; people: Member[] }) {
+  const names = people.map((p) => `${escapeRe(p.nickname)}(?=님)`);
+  const things = "(?:트리|벽난로|쿠키|종|눈)(?=[은는이가을를와과의도]?(?:[\\s,.!)(]|$)| 기운|예요|이에요)";
+  const parts = text.split(new RegExp(`(${[...names, things].join("|")})`));
+  return parts.map((part, i) => {
+    if (i % 2 === 0) return part;
+    const person = people.find((p) => p.nickname === part);
+    // 사물 이름 앞에 한글이 붙어 있으면 다른 낱말이다. 뒤돌아보기 정규식은 옛 사파리에서 깨져서 여기서 본다.
+    if (!person && /[가-힣]$/.test(parts[i - 1])) return part;
+    const element = person?.element ?? ELEMENT_BY_NAME[part];
+    return (
+      <b key={i} style={{ color: INK[element] }}>
+        {part}
+      </b>
+    );
+  });
+}
+
+function PointCard({ point, people, animate }: { point: ReportPoint; people: Member[]; animate: boolean }) {
   const tone = TONE[point.tone] ?? TONE.info;
   return (
     <div className={`rounded-[20px] bg-white p-3.5 text-ink ${animate ? "rp-rise" : ""}`}>
       <span className={`inline-block rounded-full px-2.5 py-0.5 text-[12px] font-bold ${tone.className}`}>{tone.label}</span>
       <h3 className="mt-1 text-lg">{point.title}</h3>
-      <p className="text-sm leading-snug">{point.body}</p>
+      <p className="text-sm leading-snug">
+        <Hi text={point.body} people={people} />
+      </p>
     </div>
   );
 }
@@ -511,7 +571,7 @@ function Points({ report, shown }: { report: PairReport; shown: number }) {
     <>
       <h2 className="text-center text-[21px]">산타가 장부에 적어 둔 메모</h2>
       {report.points.slice(0, shown).map((p, i) => (
-        <PointCard key={i} point={p} animate />
+        <PointCard key={i} point={p} people={[report.pair.a, report.pair.b]} animate />
       ))}
       {shown < report.points.length && (
         <p className="rp-blink text-center text-[13px] text-sub">눌러서 다음 메모를 펼쳐 보세요</p>

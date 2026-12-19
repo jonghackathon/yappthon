@@ -1,9 +1,11 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { Button, Gap, Screen, SnowCap } from "@/components/ui";
+import { useEffect, useState } from "react";
+import { Button, Gap, LinkButton, Screen, SnowCap } from "@/components/ui";
+import type { UserProfile } from "@/shared/types";
 
 const LEAVE_MS = 850;
 
@@ -11,21 +13,46 @@ const LEAVE_MS = 850;
 export default function Home() {
   const router = useRouter();
   const [leaving, setLeaving] = useState(false);
+  const [user, setUser] = useState<UserProfile | null>(null);
 
-  const handleStart = () => {
+  useEffect(() => {
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.user) setUser(d.user as UserProfile);
+      })
+      .catch(() => {});
+  }, []);
+
+  const navigate = (href: string) => {
     if (leaving) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      router.push("/start");
+      router.push(href);
       return;
     }
     setLeaving(true);
     window.setTimeout(() => {
-      router.push("/start");
+      router.push(href);
     }, LEAVE_MS);
   };
 
   return (
     <Screen tone="cream" snow>
+      {user && (
+        <div className="flex items-center justify-between rounded-2xl border border-pink/70 bg-white/90 px-3.5 py-2 text-xs shadow-xs">
+          <span className="truncate font-bold text-ink">{user.nickname}님 환영해요</span>
+          <div className="flex shrink-0 items-center gap-2.5">
+            {user.treeCode && (
+              <Link href={`/tree/${user.treeCode}`} className="font-bold text-pine underline underline-offset-2">
+                내 트리
+              </Link>
+            )}
+            <Link href="/match" className="font-bold text-red underline underline-offset-2">
+              사주 매칭
+            </Link>
+          </div>
+        </div>
+      )}
       <h1 className="mt-3.5 flex justify-center">
         {/* Jua 글자 모양을 도형으로 뽑아 만든 그림이라 글꼴이 늦게 떠도 모양이 같아요. */}
         <Image
@@ -51,11 +78,17 @@ export default function Home() {
         />
       </div>
       <Gap />
-      <Button onClick={handleStart} disabled={leaving} className="relative">
+      <Button onClick={() => navigate("/match")} disabled={leaving} className="relative">
         <SnowCap />
         나는 왜 솔로일까?
       </Button>
-      <p className="text-center text-[13px] text-sub">1분이면 돼요 · 로그인 없음</p>
+      <Button variant="white" onClick={() => navigate("/match?mode=login")} disabled={leaving}>
+        로그인으로 시작하기
+      </Button>
+      {/* 혼자 들어온 사람도 여러 명이 걸린 트리를 볼 수 있게 한다. */}
+      <LinkButton href="/tree/demo" variant="text">
+        사람들이 걸린 데모 트리 구경하기
+      </LinkButton>
     </Screen>
   );
 }

@@ -42,6 +42,22 @@
 .rp-from-right { animation: rp-from-right 1.5s ease-in both; }
 .rp-bang { animation: rp-bang 1.5s ease-out both; }
 
+/* 티켓. 위아래 조각이 만나는 자리의 양옆을 동그랗게 파낸다. 왼쪽 반, 오른쪽 반을 따로 가려서 합친다. */
+.rp-ticket-top, .rp-ticket-bottom {
+  --cut: 11px;
+  -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  -webkit-mask-size: 51% 100%; mask-size: 51% 100%;
+  -webkit-mask-position: left, right; mask-position: left, right;
+}
+.rp-ticket-top {
+  -webkit-mask-image: radial-gradient(circle var(--cut) at 0 100%, #0000 98%, #000), radial-gradient(circle var(--cut) at 100% 100%, #0000 98%, #000);
+  mask-image: radial-gradient(circle var(--cut) at 0 100%, #0000 98%, #000), radial-gradient(circle var(--cut) at 100% 100%, #0000 98%, #000);
+}
+.rp-ticket-bottom {
+  -webkit-mask-image: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000), radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000);
+  mask-image: radial-gradient(circle var(--cut) at 0 0, #0000 98%, #000), radial-gradient(circle var(--cut) at 100% 0, #0000 98%, #000);
+}
+
 /* 움직임 줄이기를 켠 사람, 그리고 ?still=1 에게는 모두 끈다 */
 .rp-still, .rp-still * { animation: none !important; transition: none !important; }
 .rp-still .rp-from-left, .rp-still .rp-from-right, .rp-still .rp-bang { display: none !important; }

@@ -32,8 +32,8 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/og-image.png",
-        width: 1536,
-        height: 1024,
+        width: 1200,
+        height: 630,
         alt: "안산잘부 — 산타의 중매 캐릭터",
       },
     ],

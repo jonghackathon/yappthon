@@ -3,7 +3,7 @@ import { calculatePillars } from "@/lib/manse";
 import { matchPair } from "@/lib/match";
 import { calculateSaju } from "@/lib/saju";
 import { mockTree } from "@/shared/mock";
-import type { RankedPair, SeatSpot, TreeJoinInput, TreeJoinResult } from "@/shared/types";
+import type { Element, RankedPair, SeatSpot, TreeJoinInput, TreeJoinResult } from "@/shared/types";
 import { ApiError, parseJoinInput } from "./http";
 import {
   CAPACITY,
@@ -151,6 +151,65 @@ export async function joinTree(code: string, input: TreeJoinInput): Promise<Tree
   if (error) throw dbError(error);
 
   // 줄이 없으면 이 요청에서 바로 들어간다.
+  await tick(room.id);
+  const row = await myQueueRow(room.id, tokenHash);
+  return resultOf(room, row ?? { turn: data.turn as number, status: "waiting", member_id: null });
+}
+
+/** 로그인된 회원 사주로 생일 재입력 없이 트리에 바로 걸린다. */
+export async function joinTreeWithSaju(
+  code: string,
+  profile: { nickname: string; element: Element; counts: Record<Element, number>; dayPillar: string },
+  seat: SeatSpot | null,
+): Promise<TreeJoinResult> {
+  if (code === "demo") return { turn: 1, status: "in", pair: mockTree.ranking[0] };
+
+  const room = await findRoom(code, "tree");
+  const already = await viewerHash(code);
+  if (already) {
+    const row = await myQueueRow(room.id, already);
+    if (row) return resultOf(room, row);
+  }
+
+  const [members, me] = await Promise.all([listMembers(room.id), already ? viewerId(room) : null]);
+  const owner = members.find((m) => m.id === room.owner_id);
+  if (!owner) throw new ApiError(404, "없는 트리예요.");
+  if (me === owner.id) throw new ApiError(409, "내 트리에는 걸 수 없어요.");
+  if (me) return { turn: 0, status: "in", pair: await pairOf(room, me) };
+
+  const { count, error: countError } = await db()
+    .from("tree_queue")
+    .select("id", { count: "exact", head: true })
+    .eq("room_id", room.id)
+    .eq("status", "waiting");
+  if (countError) throw dbError(countError);
+  if (members.length + (count ?? 0) >= CAPACITY.tree) throw new ApiError(409, "자리가 다 찼어요.");
+  if (seat && (await seatTaken(room.id, seat))) {
+    throw new ApiError(409, "이미 누가 고른 자리예요. 다른 번호를 골라주세요.");
+  }
+
+  const match = matchPair(sajuOf(owner), { element: profile.element, counts: profile.counts });
+  const tokenHash = await issueToken(code);
+  const { data, error } = await db()
+    .from("tree_queue")
+    .insert({
+      room_id: room.id,
+      nickname: profile.nickname,
+      element: profile.element,
+      counts: profile.counts,
+      day_pillar: profile.dayPillar,
+      token_hash: tokenHash,
+      team: seat?.team ?? null,
+      seat: seat?.seat ?? null,
+      score: match.score,
+      couple_name: match.coupleName,
+      good_reason: match.goodReason,
+      bad_reason: match.badReason,
+    })
+    .select("turn")
+    .single();
+  if (error) throw dbError(error);
+
   await tick(room.id);
   const row = await myQueueRow(room.id, tokenHash);
   return resultOf(room, row ?? { turn: data.turn as number, status: "waiting", member_id: null });
