@@ -184,6 +184,11 @@ function Owner({ tree, demo }: { tree: TreeView; demo: boolean }) {
   const [qr, setQr] = useState("");
   const link = () => `${location.origin}/tree/${tree.code}`;
   const text = () => `내 트리에 걸려볼 사람? 우리 궁합은 몇 점일까요?\n${link()}`;
+  const dialog = useRef<HTMLDialogElement>(null);
+  const showQr = () => {
+    setQr(link());
+    dialog.current?.showModal();
+  };
 
   const copy = async () => {
     try {
@@ -192,7 +197,7 @@ function Owner({ tree, demo }: { tree: TreeView; demo: boolean }) {
       setTimeout(() => setCopied(false), 2000);
     } catch {
       // 복사가 막힌 브라우저에서는 QR로 주소를 보여준다
-      setQr(link());
+      showQr();
     }
   };
   const share = async () => {
@@ -220,16 +225,26 @@ function Owner({ tree, demo }: { tree: TreeView; demo: boolean }) {
         <Btn v="white" onClick={copy}>
           {copied ? "복사했어요" : "링크 복사"}
         </Btn>
-        <Btn v="white" aria-expanded={!!qr} onClick={() => setQr(qr ? "" : link())}>
-          {qr ? "QR 닫기" : "QR 보기"}
+        <Btn v="white" onClick={showQr}>
+          QR 보기
         </Btn>
       </div>
-      {qr && (
-        <Card className="flex flex-col items-center gap-2 text-center">
-          <QRCodeSVG value={qr} size={168} fgColor="#3a1420" />
+      {/* 바깥(어두운 곳)을 누르면 닫힌다. 안쪽 여백은 div에 둬서 dialog 자신이 눌린 때만 바깥으로 본다 */}
+      <dialog
+        ref={dialog}
+        aria-label="내 트리 QR"
+        onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+        className="m-auto w-[min(320px,90vw)] rounded-[20px] bg-white p-0 text-ink backdrop:bg-black/60"
+      >
+        <div className="flex flex-col items-center gap-3 p-5 text-center">
+          <b>카메라로 찍으면 내 트리로 와요</b>
+          {qr && <QRCodeSVG value={qr} size={220} fgColor="#3a1420" />}
           <p className="text-[13px] break-all text-sub">{qr}</p>
-        </Card>
-      )}
+          <Btn v="gold" onClick={() => dialog.current?.close()}>
+            닫기
+          </Btn>
+        </div>
+      </dialog>
       <Ranking tree={tree} />
     </Screen>
   );
