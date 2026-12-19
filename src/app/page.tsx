@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button, Gap, Screen, SnowCap } from "@/components/ui";
+import { Button, Gap, LinkButton, Screen, SnowCap } from "@/components/ui";
 
 const LEAVE_MS = 850;
 
@@ -56,6 +56,10 @@ export default function Home() {
         나는 왜 솔로일까?
       </Button>
       <p className="text-center text-[13px] text-sub">1분이면 돼요 · 로그인 없음</p>
+      {/* 혼자 들어온 사람도 여러 명이 걸린 트리를 볼 수 있게 한다. */}
+      <LinkButton href="/tree/demo" variant="text">
+        사람들이 걸린 데모 트리 구경하기
+      </LinkButton>
     </Screen>
   );
 }
