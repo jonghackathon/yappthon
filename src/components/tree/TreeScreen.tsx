@@ -4,8 +4,8 @@ import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import { useState, useSyncExternalStore } from "react";
 import { BirthStep } from "@/components/start/BirthStep";
-import { Button, Card, ELEMENTS, ElementIcon, Gap, LinkButton, Screen, Tag, Title } from "@/components/ui";
-import type { JoinInput, LiveMe, SeatSpot, TreeJoinResult, TreeLive } from "@/shared/types";
+import { Button, Card, ELEMENTS, ELEMENT_ORDER, ElementIcon, Gap, LinkButton, Screen, Tag, Title } from "@/components/ui";
+import type { JoinInput, LiveMe, Member, SeatSpot, TreeJoinResult, TreeLive } from "@/shared/types";
 import { josa } from "./josa";
 import { SeatStep } from "./SeatStep";
 import { useTreeLive } from "./useTreeLive";
@@ -231,6 +231,7 @@ function InView({ tree, me }: { tree: TreeLive; me: Extract<LiveMe, { status: "i
       {me.seatLost && (
         <Card className="text-center text-note">고른 자리를 다른 분이 먼저 골라서, 자리 없이 걸었어요.</Card>
       )}
+      <Matchmaker guests={tree.guests} me={pair.b} />
       <Card className="flex flex-col gap-1 text-sm">
         <p>
           <b className="text-pine">끌리는 이유</b> {pair.goodReason}
@@ -281,6 +282,46 @@ function OwnerView({ tree }: { tree: TreeLive }) {
       </LinkButton>
       <Ranking tree={tree} />
     </Screen>
+  );
+}
+
+/**
+ * 산타의 중매. 같은 트리에 걸린 사람 중 나와 서로 살리는 기운(상생)인 사람을 자리와 함께 알려준다.
+ * 발표장 QR로 온 사람은 자리가 있고, 인스타 링크로 온 사람은 이름만 나온다.
+ * ponytail: 사물만 보고 고른다. 점수로 고르려면 lib/db/live.ts가 사람마다 기운 개수를 읽어야 한다.
+ */
+export function Matchmaker({ guests, me }: { guests: (Member & { seat?: SeatSpot | null })[]; me: Member }) {
+  const i = ELEMENT_ORDER.indexOf(me.element);
+  // 먼저 걸린 사람, 그중 자리가 있는 사람을 고른다. 사람이 더 들어와도 바뀌지 않는다.
+  const pick = (offset: number) => {
+    const same = guests.filter((g) => g.id !== me.id && g.element === ELEMENT_ORDER[(i + offset) % 5]);
+    return same.find((g) => g.seat) ?? same[0];
+  };
+  // 순서에서 내 앞 사물이 나를 살리고, 내 뒤 사물은 내가 살린다.
+  const rows = [
+    { label: "나를 살려주는 사람", color: "text-pine", guest: pick(4) },
+    { label: "내가 살려주는 사람", color: "text-red", guest: pick(1) },
+  ].flatMap((r) => (r.guest ? [{ ...r, guest: r.guest }] : []));
+
+  return (
+    <Card className="flex flex-col gap-1 text-sm">
+      <b>산타의 중매 · 여기서 만난 내 인연</b>
+      {rows.length ? (
+        rows.map(({ label, color, guest }) => (
+          <p key={label} className="flex items-center gap-1.5">
+            <ElementIcon element={guest.element} size={28} />
+            <span>
+              <b className={color}>{label}</b>{" "}
+              {guest.seat ? `${guest.seat.team}조 ${guest.seat.seat}번 자리의 ` : ""}
+              <b>{guest.nickname}</b>님
+            </span>
+          </p>
+        ))
+      ) : (
+        <p>아직 내 인연이 안 왔어요. 사람이 더 들어오면 여기에 알려드려요.</p>
+      )}
+      <p className="text-note text-sub">서로 살리는 기운으로 골랐어요. 가서 인사해 보세요 · 재미로 보는 인연</p>
+    </Card>
   );
 }
 

@@ -168,3 +168,66 @@ export type LiveMe =
   | { status: "waiting"; turn: number; ahead: number }
   | { status: "in"; pair: RankedPair; rank: number; seat: SeatSpot | null; seatLost: boolean }
   | { status: "full" };
+
+/** 간단 회원 프로필 (생일·비밀번호 제외) */
+export type UserProfile = {
+  id: string;
+  loginId: string;
+  nickname: string;
+  element: Element;
+  counts: Record<Element, number>;
+  contact: string;
+  matchingOpen: boolean;
+  treeCode: string | null;
+};
+
+/** 매칭 추천 후보 (연락처 비공개) */
+export type MatchCandidate = {
+  userId: string;
+  nickname: string;
+  element: Element;
+  treeCode: string | null;
+  score: number;
+  coupleName: string;
+  goodReason: string;
+  badReason: string;
+};
+
+/** 매칭 신청/성사 항목 (성사된 경우에만 contact 포함) */
+export type MatchRequestView = {
+  id: string;
+  direction: "incoming" | "outgoing";
+  status: "pending" | "accepted" | "rejected";
+  partner: {
+    userId: string;
+    nickname: string;
+    element: Element;
+    treeCode: string | null;
+    contact: string | null;
+  };
+  score: number;
+  coupleName: string;
+  goodReason: string;
+  badReason: string;
+  createdAt: string;
+};
+
+export type MatchOverview = {
+  me: UserProfile;
+  candidates: MatchCandidate[];
+  incoming: MatchRequestView[];
+  outgoing: MatchRequestView[];
+  matched: MatchRequestView[];
+};
+
+/** 내 트리 모아보기의 한 줄 (회원만) */
+export type MyTree = {
+  code: string;
+  name: string;
+  owner: { nickname: string; element: Element };
+  /** 걸린 사람 수 */
+  count: number;
+  role: "owner" | "guest";
+};
+
+export type MyTrees = { made: MyTree[]; joined: MyTree[] };

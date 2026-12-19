@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import type { RankedPair, TreeView } from "@/shared/types";
 import { Btn, Card, DemoBadge, ELEMENT_NAME, Gap, LinkBtn, Obj, Screen, Tag } from "@/components/room/Parts";
 import { TreeArt } from "./TreeArt";
+import { Matchmaker } from "./TreeScreen";
 import { useTree } from "./useTree";
 import "./tree.css";
 
@@ -252,6 +253,41 @@ function Owner({ tree, demo }: { tree: TreeView; demo: boolean }) {
 
 /** 스토리 링크로 들어옴 */
 function Visitor({ tree, demo, notice }: { tree: TreeView; demo: boolean; notice: React.ReactNode }) {
+  const [account, setAccount] = useState<{ nickname: string; treeCode: string | null } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+
+  useEffect(() => {
+    if (demo) return;
+    fetch("/api/auth/me", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.user && d.user.treeCode !== tree.code) {
+          setAccount({ nickname: d.user.nickname, treeCode: d.user.treeCode });
+        }
+      })
+      .catch(() => {});
+  }, [demo, tree.code]);
+
+  const hangWithAccount = async () => {
+    if (busy) return;
+    setBusy(true);
+    setErr("");
+    try {
+      const res = await fetch(`/api/trees/${encodeURIComponent(tree.code)}/members`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ useAccount: true }),
+      });
+      const data = await res.json().catch(() => null);
+      if (!res.ok) throw new Error(data?.error);
+      window.location.reload();
+    } catch (e) {
+      setErr((e instanceof Error && e.message) || "선물을 걸지 못했어요. 잠시 후 다시 시도해 주세요.");
+      setBusy(false);
+    }
+  };
+
   return (
     <Screen tone="night">
       {demo && <DemoBadge />}
@@ -264,10 +300,24 @@ function Visitor({ tree, demo, notice }: { tree: TreeView; demo: boolean; notice
       <TreeArt tree={tree} />
       <p className="text-center">나는 이 트리에 무슨 커플로 걸릴까요?</p>
       {notice}
-      <LinkBtn href={`/start?tree=${encodeURIComponent(tree.code)}`} v="gold">
-        걸려보기
-      </LinkBtn>
-      <p className="text-center text-[13px]">생일만 넣으면 돼요 · 앱 설치 없음</p>
+      {err && <p className="text-center text-sm text-gold">{err}</p>}
+      {account ? (
+        <>
+          <Btn v="gold" disabled={busy} onClick={hangWithAccount}>
+            {busy ? "선물을 거는 중이에요..." : `🎁 ${account.nickname}님 선물 바로 걸기`}
+          </Btn>
+          <p className="text-center text-[13px] opacity-85">
+            선물을 걸면 {tree.owner.nickname}님 선물도 내 트리에 같이 걸려요!
+          </p>
+        </>
+      ) : (
+        <>
+          <LinkBtn href={`/start?tree=${encodeURIComponent(tree.code)}`} v="gold">
+            걸려보기
+          </LinkBtn>
+          <p className="text-center text-[13px]">생일만 넣으면 돼요 · 앱 설치 없음</p>
+        </>
+      )}
       <Ranking tree={tree} />
     </Screen>
   );
@@ -295,14 +345,18 @@ function Guest({ tree, pair, demo, fresh }: { tree: TreeView; pair: RankedPair; 
           우리 결과지 보기
         </LinkBtn>
       </Card>
+      <Matchmaker guests={tree.guests} me={pair.b} />
       <Ranking tree={tree} />
       <p className="mt-2 text-center">
         이제 내 차례예요.
         <br />
         내 트리에는 누가 걸릴까요?
       </p>
-      <LinkBtn href="/start?tree=new" v="gold">
-        나도 트리 만들기
+      <LinkBtn href="/match" v="gold">
+        내 트리·사주 매칭 보러가기
+      </LinkBtn>
+      <LinkBtn href="/start?tree=new" v="white">
+        로그인 없이 새 트리 만들기
       </LinkBtn>
     </Screen>
   );

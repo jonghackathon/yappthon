@@ -13,15 +13,18 @@ export class ApiError extends Error {
 export const BAD_BIRTH = "생년월일이나 태어난 시간을 다시 확인해 주세요.";
 
 /** API 하나를 실행하고 JSON으로 돌려준다. 요청 본문(생일)은 로그에 남기지 않는다. */
+// 응답은 보는 사람(쿠키)마다 달라서 브라우저와 CDN 어디에도 저장하지 않는다.
+const PRIVATE = { headers: { "Cache-Control": "private, no-store" } };
+
 export async function respond(run: () => Promise<unknown>): Promise<Response> {
   try {
-    return Response.json(await run());
+    return Response.json(await run(), PRIVATE);
   } catch (error) {
-    if (error instanceof ApiError) return Response.json({ error: error.message }, { status: error.status });
+    if (error instanceof ApiError) return Response.json({ error: error.message }, { status: error.status, ...PRIVATE });
     // calculateSaju와 calculatePillars는 생일이 잘못되면 RangeError를 낸다.
-    if (error instanceof RangeError) return Response.json({ error: BAD_BIRTH }, { status: 400 });
+    if (error instanceof RangeError) return Response.json({ error: BAD_BIRTH }, { status: 400, ...PRIVATE });
     console.error("API 오류:", error instanceof Error ? error.message : "알 수 없음");
-    return Response.json({ error: "잠시 후 다시 시도해 주세요." }, { status: 500 });
+    return Response.json({ error: "잠시 후 다시 시도해 주세요." }, { status: 500, ...PRIVATE });
   }
 }
 

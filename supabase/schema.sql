@@ -192,5 +192,52 @@ $$;
 revoke execute on function tree_tick(uuid, int) from public, anon, authenticated;
 grant execute on function tree_tick(uuid, int) to service_role;
 
+-- ───────────── 간단 회원(비밀번호) 및 양방향 매칭 ─────────────
+create table if not exists users (
+  id uuid primary key default gen_random_uuid(),
+  login_id text not null unique check (char_length(login_id) between 2 and 20),
+  password_hash text not null,
+  nickname text not null check (char_length(nickname) between 1 and 12),
+  element text not null check (element in ('tree', 'fire', 'cookie', 'bell', 'snow')),
+  counts jsonb not null,
+  day_pillar text not null check (char_length(day_pillar) = 2),
+  contact text not null default '' check (char_length(contact) <= 80),
+  matching_open boolean not null default true,
+  tree_code text,
+  session_hash text,
+  created_at timestamptz not null default now()
+);
+create index if not exists users_session on users (session_hash) where session_hash is not null;
+create index if not exists users_matching on users (matching_open, created_at desc);
+
+create table if not exists match_requests (
+  id uuid primary key default gen_random_uuid(),
+  from_user_id uuid not null references users (id) on delete cascade,
+  to_user_id uuid not null references users (id) on delete cascade,
+  score int not null check (score between 0 and 100),
+  couple_name text not null,
+  good_reason text not null,
+  bad_reason text not null,
+  status text not null default 'pending' check (status in ('pending', 'accepted', 'rejected')),
+  created_at timestamptz not null default now(),
+  unique (from_user_id, to_user_id)
+);
+create index if not exists match_requests_to on match_requests (to_user_id, status, created_at desc);
+create index if not exists match_requests_from on match_requests (from_user_id, status, created_at desc);
+
+-- 내 트리 모아보기: 회원이 만든 트리(owner)와 걸린 트리(guest)
+create table if not exists user_trees (
+  user_id uuid not null references users (id) on delete cascade,
+  room_id uuid not null references rooms (id) on delete cascade,
+  role text not null check (role in ('owner', 'guest')),
+  created_at timestamptz not null default now(),
+  primary key (user_id, room_id)
+);
+create index if not exists user_trees_user on user_trees (user_id, created_at desc);
+
+alter table users enable row level security;
+alter table match_requests enable row level security;
+alter table user_trees enable row level security;
+
 -- Supabase API가 새 함수를 바로 알아보게 한다.
 notify pgrst, 'reload schema';
