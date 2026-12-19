@@ -11,7 +11,7 @@ type Step = "birth" | "diag";
 export function StartFlow({ room, tree = null }: { room: string | null; tree?: string | null }) {
   const router = useRouter();
   const [step, setStep] = useState<Step>("birth");
-  const [input, setInput] = useState<Omit<JoinInput, "plan"> | null>(null);
+  const [input, setInput] = useState<JoinInput | null>(null);
   const [saju, setSaju] = useState<SajuResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -51,7 +51,7 @@ export function StartFlow({ room, tree = null }: { room: string | null; tree?: s
       nickname={input.nickname}
       saju={saju}
       onNext={async () => {
-        const join: JoinInput = { ...input, plan: "" };
+        const join: JoinInput = input;
         if (tree) {
           // 트리 화면이 이 값을 꺼내 본문으로 보낸다. tree가 "new"면 내 트리를 만든다.
           sessionStorage.setItem(`treeJoin:${tree}`, JSON.stringify(join));

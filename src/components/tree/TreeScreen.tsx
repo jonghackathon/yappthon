@@ -19,7 +19,7 @@ type Step = "view" | "birth" | "seat";
 export function TreeScreen({ code, seatMode }: { code: string; seatMode: boolean }) {
   const { tree, me: liveMe, error, reconnect } = useTreeLive(code);
   const [step, setStep] = useState<Step>("view");
-  const [draft, setDraft] = useState<Omit<JoinInput, "plan"> | null>(null);
+  const [draft, setDraft] = useState<JoinInput | null>(null);
   const [busy, setBusy] = useState(false);
   const [joinError, setJoinError] = useState("");
   /** demo는 서버가 나를 기억하지 않아서 걸린 결과를 여기에 둔다 */
@@ -28,7 +28,7 @@ export function TreeScreen({ code, seatMode }: { code: string; seatMode: boolean
   const [joined, setJoined] = useState(false);
   const me = demoMe ?? liveMe;
 
-  const submit = async (value: Omit<JoinInput, "plan">, seat: SeatSpot | null) => {
+  const submit = async (value: JoinInput, seat: SeatSpot | null) => {
     setBusy(true);
     setJoinError("");
     try {
@@ -36,7 +36,7 @@ export function TreeScreen({ code, seatMode }: { code: string; seatMode: boolean
       const res = await fetch(`/api/trees/${code}/members`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...value, plan: "", seat }),
+        body: JSON.stringify({ ...value, seat }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error);

@@ -22,8 +22,6 @@ export type BirthInput = {
 export type JoinInput = {
   nickname: string;
   birth: BirthInput;
-  /** 처량한 크리스마스 계획, 40자 이하. 건너뛰면 빈 문자열 */
-  plan: string;
 };
 
 export type Member = {
@@ -59,30 +57,6 @@ export type RoomView = {
   top: RankedPair[];
   /** 나와 가장 잘 맞는 짝. 들어오지 않았거나 혼자면 null */
   myBest: RankedPair | null;
-};
-
-export type DateLine = {
-  speaker: "a" | "b";
-  text: string;
-  /** 본인이 적은 계획에서 나온 말이면 true */
-  fromPlan: boolean;
-};
-
-/** C의 POST /api/ai/date 응답 */
-export type DateScene = {
-  pair: RankedPair;
-  good: DateLine[];
-  fight: DateLine[];
-  santaComment: string;
-};
-
-/** C의 POST /api/ai/mission 응답 */
-export type Mission = {
-  pair: RankedPair;
-  title: string;
-  reason: string;
-  /** 단톡방에 붙여넣을 말 */
-  shareText: string;
 };
 
 /** GET /api/trees/[code] 응답. 트리 주인과 걸린 사람 사이의 궁합만 센다. 누구에게나 전부 보인다. */

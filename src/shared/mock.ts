@@ -1,8 +1,6 @@
 import type {
-  DateScene,
   FameEntry,
   Member,
-  Mission,
   PairReport,
   RankedPair,
   RoomView,
@@ -53,28 +51,6 @@ export const mockRoom: RoomView = {
     },
   ],
   myBest: first,
-};
-
-export const mockDate: DateScene = {
-  pair: first,
-  good: [
-    { speaker: "b", text: "이브에 뭐 해요?", fromPlan: false },
-    { speaker: "a", text: "귤 까면서 영화요.", fromPlan: true },
-    { speaker: "b", text: "귤 한 박스 들고 갈게요.", fromPlan: true },
-  ],
-  fight: [
-    { speaker: "b", text: "오늘 어땠어요? 솔직하게요!", fromPlan: false },
-    { speaker: "a", text: "좋았어요.", fromPlan: false },
-    { speaker: "b", text: "그게 끝이에요?", fromPlan: false },
-  ],
-  santaComment: "벽난로는 재촉하지 말고, 눈은 조금만 더 말해줘요.",
-};
-
-export const mockMission: Mission = {
-  pair: first,
-  title: "이브에 귤 한 박스 나눠 까기",
-  reason: "한 명은 귤 까면서 영화, 한 명은 귤 한 박스. 이미 답이 나왔네요.",
-  shareText: "둘이 영화 뭐 볼 건지 여기서 정해.",
 };
 
 // 트리: 지수가 만든 트리에 네 명이 걸렸다. 보는 사람은 걸린 사람(도윤)이다. 순위는 전원이 보인다.

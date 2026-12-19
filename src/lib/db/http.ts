@@ -44,14 +44,5 @@ export function parseJoinInput(value: unknown): JoinInput {
     throw new ApiError(400, BAD_BIRTH);
   }
 
-  const plan = typeof v.plan === "string" ? v.plan.trim() : "";
-  if (length(plan) > 40) throw new ApiError(400, "계획은 40자 이하로 써주세요.");
-
-  return { nickname, birth: { date: birth.date, time }, plan };
-}
-
-export function parseRoomName(value: unknown): string {
-  const name = typeof value === "string" ? value.trim() : "";
-  if (!name || length(name) > 20) throw new ApiError(400, "방 이름은 1~20자로 써주세요.");
-  return name;
+  return { nickname, birth: { date: birth.date, time } };
 }
