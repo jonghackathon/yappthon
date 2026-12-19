@@ -38,7 +38,7 @@ export function DateScreen({ code }: { code: string }) {
 
   if (!scene) {
     return (
-      <Screen tone="pink">
+      <Screen tone="cream">
         <Gap />
         <p className="text-center">AI 분신이 만나는 중이에요</p>
         <Gap />
@@ -48,7 +48,7 @@ export function DateScreen({ code }: { code: string }) {
 
   const { a, b } = scene.pair;
   return (
-    <Screen tone="pink">
+    <Screen tone="cream">
       {demo && <DemoBadge />}
       <Tag className="self-center">AI 분신의 대화</Tag>
       {scene.good.map((line, i) => (

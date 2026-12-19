@@ -41,7 +41,7 @@ export function RoomNew() {
   };
 
   return (
-    <Screen tone="pink">
+    <Screen tone="cream">
       <h1 className="text-[23px]">
         누구랑 순위를
         <br />

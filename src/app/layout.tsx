@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { Snow } from "@/components/ui/Snow";
 
 export const metadata: Metadata = {
   title: "산타의 중매",
@@ -24,8 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       <body className="flex min-h-full flex-col items-center">
         {/* 데스크톱에서도 가운데 430px 모바일 화면만 보인다. 양옆은 body 배경색. */}
-        <div className="relative flex min-h-dvh w-full max-w-[430px] flex-col bg-white min-[431px]:shadow-[0_0_24px_rgba(58,20,32,0.12)]">
-          <Snow />
+        <div className="relative flex min-h-dvh w-full max-w-[430px] flex-col bg-cream min-[431px]:shadow-[0_0_24px_rgba(58,20,32,0.12)]">
           {children}
         </div>
       </body>
