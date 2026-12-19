@@ -21,6 +21,13 @@
 | `couple-<사물>-<사물>` | 커플 15개. 이름 순서는 snow, fire, tree, cookie, bell | 투명 정사각 |
 | `bg-home` `bg-tree` `bg-story` `bg-stage` | 첫 화면, 내 트리, 인스타 카드, 본선 큰 화면 배경 | 세로, 큰 화면만 가로 |
 
+### 표정 하나씩 쓰기 (SVG)
+
+`expr-<사물>` 시트는 5칸이 한 장이라 화면에 표정 하나만 쓰기 어렵다. 표정마다 나눈 투명 배경 SVG가 `public/assets/expr/`에 있다.
+
+- 파일: `/assets/expr/<캐릭터>-<표정>.svg`. 캐릭터는 `snow` `fire` `tree` `cookie` `bell` `santa`, 표정은 `base`(기본) `proud`(뿌듯) `shy`(부끄) `surprised`(놀람) `sulky`(삐짐). 예: `/assets/expr/tree-sulky.svg`
+- `public/assets`의 원본 SVG에서 얼굴만 바꾼 것이다. 직접 고치지 말고 `node scripts/make-expressions.mjs`로 다시 만든다.
+
 커플 파일 이름은 `docs/MANSE.md`의 `COUPLE` 키와 같다. 예: `fire-snow` 온천 커플 → `couple-snow-fire` (위 순서대로 앞뒤를 맞춘다).
 
 ```ts
