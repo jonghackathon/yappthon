@@ -80,9 +80,20 @@ export default function Home() {
         <SnowCap />
         나는 왜 솔로일까?
       </Button>
-      <Button variant="white" onClick={() => navigate("/match?mode=login")} disabled={leaving}>
-        로그인으로 시작하기
-      </Button>
+      {/* 처음 온 사람이 고민하지 않게 로그인은 버튼이 아니라 작은 글씨로 둔다. */}
+      {!user && (
+        <p className="text-center text-[13px] text-sub">
+          이미 트리가 있나요?{" "}
+          <button
+            type="button"
+            onClick={() => navigate("/match?mode=login")}
+            disabled={leaving}
+            className="min-h-9 px-1 font-bold text-red underline underline-offset-4"
+          >
+            로그인
+          </button>
+        </p>
+      )}
       {/* 혼자 들어온 사람도 여러 명이 걸린 트리를 볼 수 있게 한다. */}
       <LinkButton href="/tree/demo" variant="text">
         사람들이 걸린 데모 트리 구경하기
