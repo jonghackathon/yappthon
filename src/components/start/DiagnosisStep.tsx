@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Button, Card, ELEMENTS, ElementIcon, Gap, Screen, Tag } from "@/components/ui";
 import type { Expression } from "@/components/ui/ElementIcon";
-import { MEANING, diagnose } from "@/lib/saju/diagnosis";
+import { BRANCH_HANJA, CHAR_ELEMENT, MEANING, STEM_HANJA, branchElement, diagnose, ohaeng } from "@/lib/saju/diagnosis";
 import type { Element, SajuResult } from "@/shared/types";
 import { OHAENG, OhaengWheel } from "./OhaengWheel";
 
@@ -51,6 +51,62 @@ export function DiagnosisStep({ nickname, saju, onNext }: { nickname: string; sa
           인증
         </div>
       </Card>
+
+      {/* 진짜 사주팔자 4기둥(8글자) 만세력 표 */}
+      {saju.pillars && (
+        <Card className="grid gap-2">
+          <div className="flex items-center justify-between">
+            <b className="text-[13px] text-ink">내 사주팔자 (만세력 4기둥)</b>
+            <span className="text-[11px] text-sub">시주 · 일주 · 월주 · 연주</span>
+          </div>
+          <div className="grid grid-cols-4 gap-1.5 text-center">
+            {(
+              [
+                { label: "시주", val: saju.pillars.hour },
+                { label: "일주 (나)", val: saju.pillars.day },
+                { label: "월주", val: saju.pillars.month },
+                { label: "연주", val: saju.pillars.year },
+              ] as const
+            ).map(({ label, val }) => {
+              const stem = val?.[0];
+              const branch = val?.[1];
+              const stemEl = stem ? CHAR_ELEMENT[stem] ?? "cookie" : null;
+              const branchEl = branch ? branchElement(branch) : null;
+              return (
+                <div key={label} className="flex flex-col gap-1">
+                  <span className="text-[11px] font-medium text-sub">{label}</span>
+                  {stem && stemEl ? (
+                    <div
+                      className="rounded-xl py-1.5"
+                      style={{ background: OHAENG[stemEl].soft, color: OHAENG[stemEl].color }}
+                    >
+                      <div className="font-jua text-xl leading-none">{STEM_HANJA[stem] ?? stem}</div>
+                      <div className="mt-0.5 text-[11px] font-bold">
+                        {stem} · {ohaeng(stemEl).slice(0, 1)}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="grid h-[50px] place-items-center rounded-xl bg-pink/30 text-[11px] text-sub">미상</div>
+                  )}
+                  {branch && branchEl ? (
+                    <div
+                      className="rounded-xl py-1.5"
+                      style={{ background: OHAENG[branchEl].soft, color: OHAENG[branchEl].color }}
+                    >
+                      <div className="font-jua text-xl leading-none">{BRANCH_HANJA[branch] ?? branch}</div>
+                      <div className="mt-0.5 text-[11px] font-bold">
+                        {branch} · {ohaeng(branchEl).slice(0, 1)}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="grid h-[50px] place-items-center rounded-xl bg-pink/30 text-[11px] text-sub">미상</div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+      )}
 
       {/* 기운 개수는 오행 상생 원으로 보여준다 (종태) */}
       <div>
@@ -106,23 +162,39 @@ export function DiagnosisStep({ nickname, saju, onNext }: { nickname: string; sa
           <b className="text-sm text-deep">✨ 산타의 심화 사주 풀이</b>
           <Tag>{unlocked ? "열림" : "프리미엄"}</Tag>
         </div>
-        <div className={`grid gap-2.5 transition duration-300 ${unlocked ? "" : "pointer-events-none select-none blur-[5px]"}`}>
+        <div className={`grid gap-3 leading-relaxed transition duration-300 ${unlocked ? "" : "pointer-events-none select-none blur-[5px]"}`}>
           <div>
-            <b>타고난 일간 성격 · {more.premium.stemTitle}</b>
-            <p>{more.premium.stemDesc}</p>
+            <b>① 타고난 일간 성격 · {more.premium.stemTitle}</b>
+            <p className="mt-0.5">{more.premium.stemDesc}</p>
           </div>
           <div>
-            <b>배우자궁이 말하는 이상형</b>
-            <p>{more.premium.spouseDesc}</p>
+            <b>② 배우자궁(일지)이 말하는 이상형</b>
+            <p className="mt-0.5">{more.premium.spouseDesc}</p>
           </div>
           <div>
-            <b>올겨울 연애 치트키</b>
-            <p>{more.premium.loveTip}</p>
+            <b>③ 사주 강약 · {more.premium.strengthTitle}</b>
+            <p className="mt-0.5">{more.premium.strengthDesc}</p>
+          </div>
+          <div>
+            <b>④ 연애 매력 기운 · {more.premium.charmTitle}</b>
+            <p className="mt-0.5">{more.premium.charmDesc}</p>
+          </div>
+          <div>
+            <b>⑤ 썸 탈 때 나의 패턴</b>
+            <p className="mt-0.5">{more.premium.flirtStyle}</p>
+          </div>
+          <div>
+            <b>⑥ 다툴 때 & 화해 치트키</b>
+            <p className="mt-0.5">{more.premium.conflictStyle}</p>
+          </div>
+          <div>
+            <b>⑦ 올겨울 연애 치트키</b>
+            <p className="mt-0.5">{more.premium.loveTip}</p>
           </div>
         </div>
         {!unlocked && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white/55 px-4 text-center backdrop-blur-[1px]">
-            <p className="font-jua text-base text-ink">10천간 세부 성격 · 배우자궁 이상형</p>
+            <p className="font-jua text-base text-ink">일간 성격 · 배우자궁 · 신강/신약 · 도화 매력 · 썸/화해 7종 풀이</p>
             <Button variant="gold" onClick={() => setUnlocked(true)} className="min-h-10 max-w-[240px] text-base">
               🔒 990원으로 바로 열어보기
             </Button>

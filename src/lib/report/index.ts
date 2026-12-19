@@ -81,7 +81,7 @@ function relationPoint(a: ReportInput, b: ReportInput): { relation: PairReport["
       point: {
         tone: "info",
         title: "닮은 사이",
-        body: `둘 다 ${josa(LABEL[x], "이에요", "예요")}. 말하지 않아도 통하지만, 고집도 똑같아요.`,
+        body: `둘 다 ${josa(LABEL[x], "이에요", "예요")}. 굳이 길게 설명하지 않아도 서로의 감정과 취향을 바로 알아채서 처음 만나도 금방 편해져요. 다만 자존심과 고집도 비슷해서 사소한 의견 차이가 생기면 둘 다 먼저 굽히지 않을 수 있으니, 가끔은 웃으며 한 번씩 져주는 여유가 포인트예요.`,
       },
     };
   }
@@ -94,7 +94,7 @@ function relationPoint(a: ReportInput, b: ReportInput): { relation: PairReport["
       point: {
         tone: "good",
         title: `${giver}님이 ${taker}님을 키워줘요`,
-        body: `${FEEDS[from]}. 오행으로는 ${OHAENG[from]}생${OHAENG[to]}, 서로 돕는 사이예요.`,
+        body: `${FEEDS[from]}. 오행으로는 ${OHAENG[from]}생${OHAENG[to]}, 자연스럽게 서로를 북돋아 주는 상생의 흐름이에요. 함께 있으면 ${taker}님이 유독 편안함과 자신감을 얻고, ${giver}님도 챙겨주는 보람을 느끼며 대화 템포가 부드럽게 이어져요.`,
       },
     };
   }
@@ -106,7 +106,7 @@ function relationPoint(a: ReportInput, b: ReportInput): { relation: PairReport["
     point: {
       tone: "care",
       title: `${strong}님이 ${soft}님을 이기는 사이`,
-      body: `${PRESSES[from]}. 오행으로는 ${OHAENG[from]}극${OHAENG[to]}. 긴장감이 설렘이 되기도 해요.`,
+      body: `${PRESSES[from]}. 오행으로는 ${OHAENG[from]}극${OHAENG[to]}이라 서로 다른 리듬과 관점이 부딪히며 묘한 긴장감과 강한 끌림이 동시에 생겨요. 초반엔 속도 차이로 작은 오해가 생길 수 있으니, ${strong}님이 한 박자만 속도를 낮추고 ${soft}님의 이야기를 끝까지 들어주면 훨씬 깊어져요.`,
     },
   };
 }
