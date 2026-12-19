@@ -41,6 +41,14 @@ export function TreeScreens({ code, demoAs }: { code: string; demoAs: string | n
         });
         const data = await res.json().catch(() => null);
         if (!res.ok) throw new Error(res.status < 500 && typeof data?.error === "string" ? data.error : "");
+        // 사람이 몰리면 대기 줄에 선다. 들어갈 때까지 "트리에 거는 중"을 보여준다. 트리를 다시 부르면 줄이 줄어든다.
+        for (let i = 0; data?.status === "waiting" && i < 60; i += 1) {
+          await new Promise((r) => setTimeout(r, 1000));
+          const view = await fetch(`/api/trees/${encodeURIComponent(code)}`, { cache: "no-store" })
+            .then((r) => r.json())
+            .catch(() => null);
+          if (view?.viewer === "guest") break;
+        }
         await reload();
         setJoin({ status: "done" });
       } catch (e) {

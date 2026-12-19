@@ -151,3 +151,46 @@ export type FameEntry = {
   score: number;
   elements: [Element, Element];
 };
+
+/** 발표장 자리. 몇 조(1~30)의 몇 번째(1~4) 자리 */
+export type SeatSpot = { team: number; seat: number };
+
+/** 트리에 걸리면서 보내는 값. 발표장 QR로 들어오면 seat가 있다 */
+export type TreeJoinInput = JoinInput & { seat: SeatSpot | null };
+
+/** POST /api/trees/[code]/members 응답. 몰리면 바로 들어가지 않고 대기 줄에 선다 */
+export type TreeJoinResult = {
+  /** 대기 번호 */
+  turn: number;
+  /** 바로 들어갔으면 "in", 기다려야 하면 "waiting" */
+  status: "in" | "waiting";
+  /** 들어갔을 때만 */
+  pair: RankedPair | null;
+};
+
+export type LiveGuest = Member & { seat: SeatSpot | null };
+
+/** GET /api/trees/[code]/live 의 tree 이벤트. 트리 전체 모습이라 누구에게나 같다 */
+export type TreeLive = {
+  code: string;
+  name: string;
+  owner: Member;
+  /** 걸린 순서 */
+  guests: LiveGuest[];
+  /** 점수가 높은 순. 배열 순서가 등수 */
+  ranking: RankedPair[];
+  /** 입장 대기 줄. 앞사람부터 */
+  queue: { turn: number; nickname: string }[];
+  /** 주인 포함 정원 */
+  capacity: number;
+  /** demo 코드면 true. 화면에 "데모"라고 표시한다 */
+  demo: boolean;
+};
+
+/** GET /api/trees/[code]/live 의 me 이벤트. 보고 있는 사람마다 다르다 */
+export type LiveMe =
+  | { status: "visitor" }
+  | { status: "owner" }
+  | { status: "waiting"; turn: number; ahead: number }
+  | { status: "in"; pair: RankedPair; rank: number; seat: SeatSpot | null; seatLost: boolean }
+  | { status: "full" };

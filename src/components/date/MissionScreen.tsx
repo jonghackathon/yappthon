@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { mockMission } from "@/shared/mock";
 import type { Mission } from "@/shared/types";
-import { Btn, Card, DemoBadge, Gap, LinkBtn, Screen } from "@/components/room/Parts";
+import { Btn, Card, DemoBadge, Gap, LinkBtn, Santa, Screen } from "@/components/room/Parts";
 
 /** 23. 1위에게 온 산타의 미션 */
 export function MissionScreen({ code }: { code: string }) {
@@ -26,7 +26,7 @@ export function MissionScreen({ code }: { code: string }) {
 
   if (!mission) {
     return (
-      <Screen tone="pink">
+      <Screen tone="cream">
         <Gap />
         <p className="text-center">산타가 미션을 고르는 중이에요</p>
         <Gap />
@@ -42,12 +42,10 @@ export function MissionScreen({ code }: { code: string }) {
   };
 
   return (
-    <Screen tone="pink">
+    <Screen tone="cream">
       {demo && <DemoBadge />}
       <div className="flex flex-col items-center gap-2 text-center">
-        <span className="text-[80px] leading-none" role="img" aria-label="산타">
-          🎅
-        </span>
+        <Santa size={96} expression="proud" />
         <h1 className="text-[23px]">
           산타의 미션이
           <br />

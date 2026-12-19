@@ -4,3 +4,6 @@ export { addMember, createSpace, findRoom } from "./store";
 export { getFame, getReport, getRoomView, getTreeView } from "./views";
 export { AI_LIMIT_PER_ROOM, canCallAi, getTopPair, loadAiResult, saveAiResult } from "./ai";
 export type { AiKind, TopPair } from "./ai";
+export { joinTree, parseTreeJoinInput } from "./queue";
+export { liveOnce, subscribe, STREAM_MS } from "./live";
+export { findRoom as findSpace, viewerHash } from "./store";

@@ -1,6 +1,8 @@
 import type { ComponentProps, ReactNode } from "react";
+import { Snow } from "./Snow";
 
 const tones = {
+  cream: "bg-cream text-ink",
   white: "bg-white text-ink",
   pink: "bg-pink text-ink",
   red: "bg-red text-white",
@@ -11,10 +13,12 @@ const tones = {
 export type Tone = keyof typeof tones;
 
 /** 한 화면. 375px 기준, 큰 화면에서는 가운데 430px로 보인다. */
-export function Screen({ tone = "white", children }: { tone?: Tone; children: ReactNode }) {
+export function Screen({ tone = "cream", snow, children }: { tone?: Tone; snow?: boolean; children: ReactNode }) {
+  const showSnow = snow ?? tone === "night";
   return (
-    <div className={`flex min-h-dvh flex-1 flex-col ${tones[tone]}`}>
-      <main className="mx-auto flex w-full max-w-[430px] flex-1 flex-col gap-3 px-5 pt-10 pb-6">
+    <div className={`relative flex min-h-dvh flex-1 flex-col overflow-x-hidden ${tones[tone]}`}>
+      {showSnow && <Snow variant={tone === "night" ? "night" : "cream"} />}
+      <main className="relative z-10 mx-auto flex w-full max-w-[430px] flex-1 flex-col gap-3 px-5 pt-10 pb-6">
         {children}
       </main>
     </div>
