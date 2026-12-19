@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>산타의 중매 화면 설계 v2</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light;--red:#d93648;--deep:#a81f35;--pink:#ffdde3;--ink:#3a1420;--sub:#80505d;--gold:#ffc94d;--pine:#247a58;--night:#2c2152;--snow:#fff;--sky:#cfe6fa}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 "Noto Sans KR","Apple SD Gothic Neo",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,h4,.j{font-family:Jua,"Apple SD Gothic Neo",sans-serif;font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(40px,5.6vw,52px)}h2{font-size:clamp(30px,4vw,40px)}h3{font-size:24px}
+p{margin:0}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+svg{display:block;flex:none}
+.band{padding:clamp(40px,6vw,76px) max(20px,calc((100vw - 1240px)/2))}
+.lead{max-width:62ch;margin-top:12px}
+/* 첫 화면 */
+.hero{background:var(--red);color:#fff;position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr);padding-bottom:70px}
+.hero>*{position:relative;z-index:1}
+.hill{position:absolute!important;z-index:0!important;left:0;bottom:0;width:100%;height:190px}
+.cast{display:flex;gap:clamp(2px,1.2vw,14px);margin-top:44px;align-items:flex-end}.cast svg{width:19%;max-width:170px;height:auto}
+.jump{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.jump a{color:#fff;background:var(--deep);text-decoration:none;border-radius:99px;padding:10px 18px;min-height:44px}
+.mp{margin-top:34px}.mp h3{margin-bottom:14px}
+.mp>div{display:flex;flex-wrap:wrap;gap:24px 30px}
+.mp a{position:relative;width:165px;color:inherit;text-decoration:none;text-align:center;font-size:14px}
+.mp .ph{zoom:.55;margin:0}.mp a>b{display:block;margin-top:8px}
+.mp a.n::after{content:"";position:absolute;right:-19px;top:165px;width:9px;height:9px;border:solid var(--red);border-width:3px 3px 0 0;transform:rotate(45deg)}
+/* 폰 */
+.ph{width:300px;height:620px;border-radius:40px;background:var(--ink);padding:9px;box-shadow:0 14px 0 rgba(58,20,32,.16);margin:0 auto}
+.live .ph{background:#8c7bd0}
+.s{height:100%;border-radius:32px;overflow:hidden;position:relative;background:#fff;color:var(--ink);display:flex;flex-direction:column;padding:38px 18px 18px;font-size:14px;line-height:1.5;gap:10px;text-align:left}
+.s.pk{background:var(--pink)}.s.rd{background:var(--red);color:#fff}.s.nt{background:var(--night);color:#fff}.s.sk{background:var(--sky)}
+.s h4{font-size:23px;line-height:1.25}.s .c{text-align:center}.s .g{flex:1}
+.s .ctr{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.top{position:absolute;top:0;left:0;right:0;height:34px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;font-size:13px;opacity:.7}
+.btn{display:block;width:100%;min-height:48px;border-radius:16px;background:var(--red);color:#fff;font:18px Jua,sans-serif;text-align:center;padding:10px;transition:transform .12s}
+.btn:active{transform:scale(.96)}.btn.w{background:#fff;color:var(--red)}.btn.l{background:var(--pink);color:var(--deep)}.btn.y{background:var(--gold);color:var(--ink)}
+.btn.t{background:none;color:inherit;font:14px "Noto Sans KR",sans-serif;min-height:36px;padding:4px;text-decoration:underline;text-underline-offset:3px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.f{background:#fff;border:2px solid var(--pink);border-radius:14px;padding:8px 13px;min-height:46px;display:flex;align-items:center;justify-content:space-between}
+.lb{font-size:13px;color:var(--sub);margin-bottom:-6px}
+.nt .lb,.rd .lb{color:inherit}
+.ch{border:2px solid var(--pink);background:#fff;border-radius:14px;min-height:44px;display:grid;place-items:center;text-align:center;padding:6px;color:var(--ink)}
+.ch.on{border-color:var(--red);background:var(--pink);color:var(--deep);font-weight:700}
+.card{background:#fff;color:var(--ink);border-radius:20px;padding:14px}
+.tag{display:inline-block;background:var(--gold);color:var(--ink);border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700}
+.sm{font-size:13px}.dim{color:var(--sub)}
+.pg{height:6px;border-radius:9px;background:var(--pink);overflow:hidden}.pg i{display:block;height:100%;background:var(--red);border-radius:9px}
+.bub{max-width:82%;border-radius:18px;padding:8px 12px;background:#fff;color:var(--ink)}
+.say{display:flex;gap:6px;align-items:flex-end}.say.r{flex-direction:row-reverse}.say.r .bub{background:var(--gold)}
+.el{display:flex;justify-content:space-between;text-align:center;font-size:13px}.el div{display:grid;justify-items:center;gap:2px}.el .off{opacity:.32}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px}.chk b{flex:none;width:20px;height:20px;border-radius:7px;background:var(--red);color:#fff;display:grid;place-items:center;font-size:13px}.chk b.n{background:#fff;border:2px solid #d9a9b4}
+.stamp{position:absolute;right:12px;bottom:10px;border:3px solid var(--red);color:var(--red);border-radius:50%;width:62px;height:62px;display:grid;place-items:center;font:15px/1.05 Jua;text-align:center;transform:rotate(-14deg)}
+.big{font:34px/1.1 Jua,sans-serif}
+.mg{display:flex;justify-content:center;align-items:center;gap:26px;transition:gap .5s}.mg.go{gap:0}.mg.go svg{margin:0 -22px}
+/* 움직임 */
+@keyframes fly{0%{transform:translate(-210px,90px) rotate(-12deg)}55%{transform:translate(0,0) rotate(-4deg)}100%{transform:translate(260px,-120px) rotate(-14deg)}}
+@keyframes drop{0%{transform:translateY(-340px)}45%{transform:translateY(0) scale(1.1,.86)}62%{transform:translateY(-34px) scale(.96,1.05)}80%{transform:translateY(0) scale(1.05,.94)}100%{transform:none}}
+@keyframes wig{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.18)}100%{transform:scale(1)}}
+@keyframes bob{50%{transform:translateY(-7px)}}
+.fly{animation:fly 2.6s ease-in-out both}.drop{animation:drop .9s ease-out both}.wig{animation:wig .25s 2}.pop{animation:pop .45s both}.bob{animation:bob 2.2s ease-in-out infinite}
+.still *{animation:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* 흐름 */
+.flow{background:var(--pink)}
+.lane{margin-top:28px}.lane h3{margin-bottom:12px}
+.lane ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px 26px}
+.lane li{position:relative;background:#fff;border-radius:18px;padding:10px 14px;display:flex;align-items:center;gap:8px;min-height:60px}
+.lane li:not(:last-child)::after{content:"";position:absolute;right:-18px;top:50%;width:9px;height:9px;border:solid var(--red);border-width:3px 3px 0 0;transform:translateY(-50%) rotate(45deg)}
+.lane small{display:block;font-size:13px;color:var(--sub);line-height:1.3}
+/* 화면 목록 */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:52px 34px;margin-top:34px}
+.gal article{display:flex;flex-direction:column;gap:32px}
+.gal article>div:last-child{width:300px;max-width:100%;margin:0 auto}
+.gal h3{font-size:22px;margin:6px 0}
+.gal ul{margin:8px 0 0;padding-left:18px;font-size:15px}
+.pr{font-size:13px;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--pink);color:var(--deep)}.pr.p0{background:var(--red);color:#fff}
+.part{margin-top:64px;padding-top:34px;border-top:4px dotted var(--pink)}.part:first-of-type{margin-top:34px}
+/* 공유 */
+.share{background:var(--gold)}
+.sh{display:grid;grid-template-columns:250px 250px minmax(0,1fr);gap:34px;margin-top:30px;align-items:start}
+.story{width:250px;aspect-ratio:9/16;border-radius:22px;overflow:hidden;padding:44px 18px 20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:9px;font-size:14px;line-height:1.45}
+.sh li{margin-bottom:9px}.sh ol,.sh ul{padding-left:20px;margin:10px 0 24px}
+/* 큰 화면 */
+.live{background:var(--night);color:#fff}
+.tv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px;margin-top:30px}
+.tv h3{margin:14px 0 4px;font-size:21px}
+.b{aspect-ratio:16/9;border-radius:18px;overflow:hidden;background:var(--red);position:relative;container-type:inline-size;border:6px solid #fff}
+.b>div{height:100%;padding:3.5cqw;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:3.3cqw;line-height:1.35;gap:1.6cqw}
+.b .j{font-size:6.4cqw;line-height:1.15}.b svg{width:15cqw;height:auto}.b .r{display:flex;gap:3cqw;align-items:center;justify-content:center;width:100%}
+.b.pk{background:var(--pink);color:var(--ink)}.b.n{background:#443579}
+.qr{width:25cqw!important}
+.bar{flex:1;height:5cqw;border-radius:9cqw;background:#fff}.bar i{display:block;height:100%;border-radius:9cqw;background:var(--red)}
+.live .gal article>div:last-child{color:#fff}.live .pr{background:var(--gold);color:var(--ink)}
+/* 에셋 */
+.as{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:14px;margin-top:28px}
+.as figure{margin:0;background:var(--sky);border-radius:22px;padding:16px 8px 10px;text-align:center;display:grid;justify-items:center;gap:6px;font-size:14px}
+.as figure.p{background:var(--pink)}
+.cp{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:4px 30px;margin-top:22px}
+.cp div{display:flex;align-items:center;gap:8px;border-bottom:2px dotted #e9a3b0;padding:9px 0}.cp b{font:19px Jua}.cp small{display:block;font-size:13px;color:var(--sub);line-height:1.35}
+@media(max-width:1000px){.sh{grid-template-columns:repeat(2,250px);justify-content:center}.sh>div:last-child{grid-column:1/-1}}
+@media(max-width:820px){.tv{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:570px){.mp>div{gap:22px}.mp a{width:calc(50% - 11px);max-width:165px}.mp .ph{zoom:.52}.mp a.n::after{right:-14px}.sh{grid-template-columns:250px}}
+
+.hero{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:30px;padding-bottom:0;align-items:end}
+.hero>div:first-child{padding-bottom:120px}.hero .tr{width:100%;max-width:430px;height:auto;margin:0 auto}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:30px}
+.two>div{border-radius:30px;padding:28px;background:var(--sky)}.two>div+div{background:var(--night);color:#fff}
+.two ol{padding-left:22px;margin:14px 0 0}.two li{margin-bottom:6px}
+.two .ic{display:flex;gap:6px;margin-bottom:14px}
+.pr.p1{background:var(--pink);color:var(--deep)}.pr.p2{background:var(--night);color:#fff}
+.map{width:100%!important;height:auto}.map text{font-family:Jua,sans-serif}
+.b .side{display:grid;grid-template-columns:62cqw 1fr;gap:2.5cqw;align-items:center;width:100%;height:100%}
+.b.mp2>div{padding:2.2cqw}
+.b .side>div{display:grid;gap:1.6cqw;justify-items:center}
+.st{display:flex;flex-direction:column;gap:5px}.st>div{display:flex;gap:4px;justify-content:center}.st i{flex:none;width:36px}
+.st span.aisle{width:14px}
+.tb{width:43px;height:31px;border-radius:9px;background:#fff;display:grid;place-items:center;font:15px Jua;color:var(--ink)}.tb.on{background:var(--red);color:#fff}
+.time{list-style:none;padding:0;margin:26px 0 0;display:grid;gap:10px}
+.time li{display:grid;grid-template-columns:70px 1fr 1.2fr;gap:18px;background:#fff;border-radius:18px;padding:14px 20px;align-items:center}
+.time b{font:22px Jua;color:var(--red)}.time span+span{color:var(--sub)}
+.rule{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:30px;margin-top:26px}.rule ul{padding-left:20px;margin:8px 0 0}.rule li{margin-bottom:6px}
+.mk{display:block;font-size:13px;color:var(--deep);font-weight:700}
+.slot{border:2px dashed var(--red);border-radius:12px;padding:8px 14px;font-size:13px}
+.rk{display:flex;align-items:center;gap:8px;background:#fff;color:var(--ink);border-radius:16px;padding:9px 12px}.rk>b:first-child{font:20px Jua;width:18px;color:var(--red);text-align:center}.rk .duo{display:flex}.rk .duo svg+svg{margin-left:-8px}.rk span{flex:1;min-width:0;line-height:1.35}.rk small{display:block;font-size:13px;color:var(--sub)}.rk>b:last-child{font:19px Jua;color:var(--deep)}.rk.one{background:var(--gold)}.rk.one small{color:var(--ink)}
+.share .sh{grid-template-columns:repeat(auto-fit,250px)}.share .sh>div:last-child{grid-column:1/-1;max-width:720px}
+.two.three{grid-template-columns:repeat(3,1fr)}.two>.rose{background:var(--red);color:#fff}
+.pr.p3{background:var(--sky);color:var(--ink)}
+.ref{width:100%;border-collapse:collapse;margin-top:26px}.ref th,.ref td{text-align:left;padding:14px 14px 14px 0;border-bottom:1px solid #3a142022;vertical-align:top}.ref a{color:var(--deep)}
+@media(max-width:820px){.two.three{grid-template-columns:minmax(0,1fr)}.ref,.ref tbody,.ref tr,.ref td{display:block}.ref thead{display:none}.ref td{border:0;padding:3px 0}.ref tr{border-bottom:1px solid #3a142022;padding:14px 0;display:block}}
+@media(max-width:820px){.hero,.two{grid-template-columns:minmax(0,1fr)}.hero>div:first-child{padding-bottom:0}.time li{grid-template-columns:54px 1fr;padding:12px 14px}.time span+span{grid-column:2}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <svg class="hill" viewBox="0 0 1200 190" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70C220 0 400 120 640 70S1030 0 1200 60V190H0z" fill="#f0798a"/><path d="M0 120C260 50 470 160 760 110S1080 70 1200 115V190H0z" fill="#fff"/></svg>
+  <div><h1>산타의 중매 화면 설계</h1>
+  <p class="lead" style="font-size:19px">내 스토리에 온 사람 중에, 산타가 인연을 찾아드려요. 평소에는 인스타 링크로 내 트리에 걸리고, 본선에서는 QR로 들어와 행사장 지도에 불을 켭니다.</p>
+  <nav class="jump"><a href="#all">한눈에 보기</a><a href="#screens">화면별 설명</a><a href="#share">인스타 공유</a><a href="#ref">랭킹 레퍼런스</a><a href="#live">본선 큰 화면</a><a href="#talk">5분 발표</a><a href="#make">만드는 순서</a></nav></div>
+  <div id="htree"></div>
+</header>
+
+<section class="band"><h2>들어오는 문은 셋, 궁합은 하나</h2><p class="lead">생일 입력, 진단, 궁합 계산, 커플 이름을 그대로 같이 씁니다. 다른 것은 누구와 함께 보느냐뿐입니다.</p>
+<div class="two three"><div><div class="ic" id="i1"></div><h3>인스타 링크로 들어와요</h3><ol><li>내 사물을 진단받고 트리를 만들어요</li><li>스토리에 “내 트리에 걸려볼 사람?”을 올려요</li><li>온 사람이 생일을 넣으면 커플 이름이 나와요</li><li>친구로 걸거나, 몰래 걸어요</li><li>몰래 건 사람은 서로 원할 때만 이브에 공개돼요</li></ol></div>
+<div class="rose"><div class="ic" id="i3"></div><h3>단톡방 링크로 들어와요</h3><ol><li>방을 만들고 링크를 단톡방에 올려요</li><li>친구들은 생일만 넣고 들어와요</li><li>3명이 모이면 케미 순위가 열려요</li><li>새 친구가 올 때마다 순위가 바뀌어요</li><li>1위 두 사람은 산타의 미션을 받아요</li></ol></div>
+<div><div class="ic" id="i2"></div><h3>본선에서 QR로 들어와요</h3><ol><li>생일을 넣고 배치도에서 내 자리를 골라요</li><li>큰 화면의 내 자리에 사물이 켜져요</li><li>산타가 찰떡궁합 3위부터 1위까지 발표해요</li><li>두 자리가 선으로 이어지고 폰에도 알림이 떠요</li><li>1위의 AI 분신 데이트를 다 같이 봐요</li></ol></div></div></section>
+
+<section class="band flow" id="all"><h2>전체 화면 한눈에 보기</h2><p class="lead">화살표는 바로 이어지는 화면입니다. 이름과 사연, 숫자는 모두 예시입니다.</p><div id="map"></div></section>
+
+<main class="band" id="screens"><h2>화면별 설명</h2><p class="lead">기준 폭은 375px입니다. 빨간 표시는 오늘 꼭 만들고, 보라 표시는 본선용, 하늘색 표시는 시간이 남으면 만듭니다.</p><div id="gal"></div></main>
+
+<section class="band share" id="share"><h2>스토리를 본 사람이 들어오게 하는 카드</h2><div class="sh"><div id="st1"></div><div id="st2"></div><div id="st3"></div>
+<div><h3>올리는 방법</h3><ol><li>1080×1920 카드를 미리 만들고, 폰의 공유 창으로 인스타에 넘깁니다.</li><li>공유 창이 안 열리면 이미지를 길게 눌러 저장하게 합니다.</li><li>내 트리 주소를 자동으로 복사하고 “링크 스티커에 붙여넣으세요”라고 알려줍니다.</li></ol><h3>꼭 지킬 것</h3><ul><li>이미지만 올리면 눌러서 들어올 수 없습니다. 링크 스티커 자리를 비워둡니다.</li><li>남에게 보이는 트리 주소와 내가 관리하는 주소를 나눕니다.</li><li>카드에 생일과 몰래 건 사람의 정보를 넣지 않습니다.</li><li>순위 카드에는 커플 이름만 넣습니다. 친구 이름은 방 안에서만 보입니다.</li><li>인스타 앱 안에서 열었을 때도 실제 폰으로 확인합니다.</li></ul></div></div></section>
+
+<section class="band" id="ref"><h2>랭킹 레퍼런스와 우리가 다른 점</h2><p class="lead">12월 19일에 첫 화면과 예시를 읽고 정리했습니다. 로그인하거나 방을 만들어 보지는 않았습니다.</p>
+<table class="ref"><thead><tr><th>서비스</th><th>어떻게 하나</th><th>가져온 것</th></tr></thead><tbody>
+<tr><td><b><a href="https://saju-kid.com/">사주아이</a></b></td><td>캐릭터 말투와 990원 사주. 첫 화면에서 친구 순위 기능은 보이지 않았습니다.</td><td>캐릭터가 말을 거는 짧은 말투</td></tr>
+<tr><td><b><a href="https://sajuyu.com/room/create">사주봐유 인연랭킹</a></b></td><td>방장과 친구의 궁합을 점수순으로 줄 세웁니다. 3명부터 관계 지도가 열립니다.</td><td>친구는 로그인 없이, 3명부터 공개</td></tr>
+<tr><td><b><a href="https://www.rankingsaju.com/">랭킹사주</a></b></td><td>단톡방 링크로 모여 모든 짝의 순위를 봅니다.</td><td>모든 짝을 비교하는 순위</td></tr>
+<tr><td><b><a href="https://moimti.site/">모임티아이</a></b></td><td>모임 온도와 짝별 점수를 보여주고, 단톡방에 던질 질문을 줍니다.</td><td>바로 붙여넣는 단톡방 문장</td></tr></tbody></table>
+<div class="rule"><div><h3>흔해 보이지 않으려면</h3><ul><li>점수보다 커플 이름을 크게 보여줍니다</li><li>친구가 올 때마다 같은 트리가 채워집니다</li><li>1위는 AI 분신 데이트와 산타의 미션을 받습니다</li></ul></div><div><h3>발표할 때</h3><ul><li>“최초의 궁합 랭킹”이라고 말하지 않습니다</li><li>“순위에서 끝나지 않고 이브 약속까지 이어준다”고 말합니다</li></ul></div></div></section>
+
+<section class="band live" id="live"><h2>본선 큰 화면</h2><p class="lead">노트북을 빔에 연결하고 방향키로 넘깁니다. 지도는 안내 페이지의 조 순서를 따랐습니다. 한 조를 4자리로 그렸으니 실제 앉은 모양은 현장에서 맞춰 주세요.</p><div class="tv" id="tv"></div></section>
+
+<section class="band flow" id="talk"><h2>5분 발표 순서</h2><ol class="time" id="tm"></ol></section>
+
+<section class="band" id="make"><h2>만드는 순서와 규칙</h2><div class="rule">
+<div><h3>1. 15:30까지</h3><ul><li>빨간 “오늘 꼭” 화면 11개를 끝까지 잇기</li><li>데모 방으로 혼자서도 순위까지 보기</li><li>AI가 실패하면 준비된 대화 보여주기</li></ul></div>
+<div><h3>2. 16:00까지</h3><ul><li>자리 고르기와 큰 화면 지도</li><li>가짜 참여자 120명으로 시험</li><li>이후에는 기능을 추가하지 않기</li></ul></div>
+<div><h3>3. 16:30 제출</h3><ul><li>다른 폰과 LTE로 주소 열기</li><li>AI 활용 보고서 PDF 1페이지</li><li>4명의 AI 대화 기록 ZIP</li></ul></div>
+<div><h3>궁합 규칙</h3><ul><li>사주 규칙으로 코드가 점수를 계산해요</li><li>AI는 계산 결과로 대화만 써요</li><li>점수는 사람이 아니라 두 사람의 궁합에 매겨요</li><li>동점이면 먼저 들어온 순서로 정해요</li><li>순위는 3위까지만, 이름은 방 안에서만 보여요</li></ul></div>
+<div><h3>몰래 걸기 규칙</h3><ul><li>건 사람은 이미 공개에 동의한 상태예요</li><li>트리 주인도 열기를 눌러야 공개돼요</li><li>공개 전에는 이름을 서버에서 보내지 않아요</li><li>건 사람은 공개 전까지 취소할 수 있어요</li></ul></div>
+<div><h3>본선 규칙</h3><ul><li>자리 공개에 동의한 사람만 TOP 3에 올라요</li><li>서로 다른 조끼리만 이어요</li><li>한 사람은 한 번만 올라요</li><li>꼴찌와 개인 순위는 보여주지 않아요</li></ul></div></div>
+<h2 style="margin-top:70px">커플 이름 15개</h2><div class="cp" id="cp"></div></section>
+
+<script>
+{
+/*ASSETS-START*/
+const face=(x,y)=>`<g fill="#3a1420"><ellipse cx="${x-9}" cy="${y}" rx="2.8" ry="3.8"/><ellipse cx="${x+9}" cy="${y}" rx="2.8" ry="3.8"/></g><g fill="#ff8fa0" opacity=".75"><ellipse cx="${x-17}" cy="${y+7}" rx="4.5" ry="3"/><ellipse cx="${x+17}" cy="${y+7}" rx="4.5" ry="3"/></g><path d="M${x-5} ${y+6}q5 6 10 0" fill="none" stroke="#3a1420" stroke-width="2.6" stroke-linecap="round"/>`;
+const flake=(x,y,r,c,w)=>`<g stroke="${c}" stroke-width="${w}" stroke-linecap="round" transform="translate(${x} ${y})">${[0,60,120].map(d=>`<path d="M0 ${-r}V${r}M${-r*.3} ${-r*.85}L0 ${-r*.55}L${r*.3} ${-r*.85}M${-r*.3} ${r*.85}L0 ${r*.55}L${r*.3} ${r*.85}" fill="none" transform="rotate(${d})"/>`).join('')}</g>`;
+const heart=(x,y,s,c)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 8C-16-2-12-14-5-14-1-14 0-10 0-9 0-10 1-14 5-14 12-14 16-2 0 8z" fill="${c}"/>`;
+const santa=`<path d="M16 120C16 94 36 84 60 84s44 10 44 36z" fill="#d93648"/><path d="M78 87c16 5 26 15 26 33H84z" fill="#a81f35"/><circle cx="60" cy="60" r="30" fill="#ffd9c2"/><path d="M28 62c4 6 12 4 18 4 6 0 8-3 14-3s8 3 14 3c6 0 14 2 18-4 4 26-12 44-32 44S24 88 28 62z" fill="#fff"/><path d="M78 102c10-8 15-22 14-40-4 6-10 5-14 4 2 14 1 26 0 36z" fill="#e3edf7"/><path d="M30 46C32 18 62 6 90 24c8 5 12 14 10 24-8-8-14-8-16-2z" fill="#d93648"/><path d="M62 15c12 0 22 4 28 9 8 5 12 14 10 24-6-18-20-28-38-33z" fill="#a81f35"/><circle cx="99" cy="50" r="9" fill="#fff"/><rect x="25" y="40" width="68" height="14" rx="7" fill="#fff"/><g fill="#3a1420"><ellipse cx="50" cy="61" rx="2.8" ry="3.6"/><ellipse cx="70" cy="61" rx="2.8" ry="3.6"/></g><ellipse cx="60" cy="68" rx="5.5" ry="4.5" fill="#ff9d8a"/><path d="M54 78q6 6 12 0" fill="none" stroke="#3a1420" stroke-width="2.6" stroke-linecap="round"/>`;
+const bow=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M0 0C-8-16-26-18-26-6-26 4-10 4 0 0zM0 0C8-16 26-18 26-6 26 4 10 4 0 0z" fill="#ffc94d"/><path d="M0 0C-6-6-14-9-19-6M0 0C6-6 14-9 19-6" stroke="#e09a1f" stroke-width="3" fill="none" stroke-linecap="round"/><circle r="6" fill="#e09a1f"/></g>`;
+const gift=`<rect x="20" y="52" width="80" height="56" rx="10" fill="#d93648"/><path d="M84 52h6a10 10 0 0 1 10 10v36a10 10 0 0 1-10 10h-6z" fill="#a81f35"/><rect x="13" y="38" width="94" height="20" rx="8" fill="#f0596a"/><rect x="53" y="38" width="14" height="20" fill="#ffc94d"/>${bow(60,38)}${face(60,78)}`;
+const A={
+snow:['눈 (물)',120,120,`<circle cx="60" cy="66" r="42" fill="#b5d6f2"/><circle cx="57" cy="63" r="39" fill="#fff"/><path d="M22 60a38 38 0 0 1 76 0" fill="none" stroke="#d93648" stroke-width="6"/><rect x="12" y="52" width="16" height="26" rx="8" fill="#f0798a"/><rect x="92" y="52" width="16" height="26" rx="8" fill="#f0798a"/>${flake(60,17,12,'#5aa7e0',3)}${face(60,66)}<path d="M28 92q32 18 64 0l4 10q-36 18-72 0z" fill="#d93648"/><path d="M76 100l14-3 4 20-13 2z" fill="#a81f35"/>`],
+fire:['벽난로 (불)',120,120,`<rect x="18" y="36" width="84" height="74" rx="8" fill="#d9674c"/><path d="M20 56h14M86 56h14M20 76h10M90 76h10M20 94h10M90 94h10M26 46v10M94 46v10" stroke="#b84c34" stroke-width="3" stroke-linecap="round"/><path d="M30 110V78a30 30 0 0 1 60 0v32z" fill="#4a1d2a"/><path d="M62 48c3 14 21 20 21 40 0 14-10 22-23 22s-23-8-23-21c0-12 11-15 13-26 5 2 10-5 12-15z" fill="#ff8a3d"/><path d="M60 70c2 8 14 12 14 23 0 10-6 15-14 15s-14-5-14-14c0-10 12-13 14-24z" fill="#ffd25e"/>${face(60,91)}<rect x="10" y="24" width="100" height="15" rx="7" fill="#fff"/><path d="M10 32h100a7 7 0 0 1-7 7H17a7 7 0 0 1-7-7z" fill="#f3cdd4"/><path d="M22 24c6-12 70-12 76 0z" fill="#247a58"/><circle cx="46" cy="19" r="4" fill="#ffc94d"/><circle cx="62" cy="17" r="4" fill="#d93648"/><circle cx="78" cy="20" r="4" fill="#ffc94d"/>`],
+tree:['트리 (나무)',120,120,`<rect x="51" y="98" width="18" height="16" rx="4" fill="#9a5b34"/><path d="M60 42c10 22 32 38 44 50 4 6 0 11-8 11H24c-8 0-12-5-8-11 12-12 34-28 44-50z" fill="#2f9468"/><path d="M60 42c10 22 32 38 44 50 4 6 0 11-8 11H78c4-20-4-42-18-61z" fill="#247a58"/><path d="M60 18c8 18 22 28 32 38 4 6 0 11-7 11H35c-7 0-11-5-7-11 10-10 24-20 32-38z" fill="#44b384"/><path d="M60 18c8 18 22 28 32 38 4 6 0 11-7 11H74c2-18-4-34-14-49z" fill="#2f9468"/><path d="M60 5l4.5 9 10 1.4-7.300 7 1.800 10L60 27.700l-9 4.700 1.800-10-7.300-7 10-1.400z" fill="#ffc94d"/><circle cx="44" cy="58" r="4.500" fill="#f0596a"/><circle cx="76" cy="58" r="4.500" fill="#ffc94d"/><circle cx="30" cy="95" r="4.500" fill="#ffc94d"/><circle cx="90" cy="95" r="4.500" fill="#f0596a"/>${face(60,80)}`],
+cookie:['진저쿠키 (흙)',120,120,`<g stroke="#a8642f" stroke-width="25" stroke-linecap="round" fill="none"><path d="M27 72h68M61 74L45 103M61 74l18 29"/></g><circle cx="61" cy="39" r="29" fill="#a8642f"/><g stroke="#d08a4a" stroke-width="23" stroke-linecap="round" fill="none"><path d="M26 70h66M59 72L43 101M59 72l18 29"/></g><circle cx="59" cy="37" r="28" fill="#d08a4a"/><g stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"><path d="M22 63l4 4-4 4 4 5M97 63l-4 4 4 4-4 5M35 101l5-4 4 5 5-4M69 98l5 4 4-5 5 4M42 20q17-12 34 0"/></g>${face(59,38)}<path d="M59 66l-13-6v13zM59 66l13-6v13z" fill="#d93648"/><circle cx="59" cy="66" r="4" fill="#a81f35"/><circle cx="59" cy="80" r="3.500" fill="#fff"/><circle cx="59" cy="91" r="3.500" fill="#fff"/>`],
+bell:['종 (쇠)',120,120,`<circle cx="60" cy="102" r="10" fill="#c07d12"/><path d="M60 24c24 0 31 20 32 42 1 14 8 18 12 24 3 6-1 10-7 10H23c-6 0-10-4-7-10 4-6 11-10 12-24 1-22 8-42 32-42z" fill="#ffc94d"/><path d="M72 26c15 5 19 22 20 40 1 14 8 18 12 24 3 6-1 10-7 10H80c6-24 4-52-8-74z" fill="#eda92c"/><path d="M42 40c-4 6-5 13-5 20" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".8"/><path d="M20 91h80" stroke="#c07d12" stroke-width="4" stroke-linecap="round"/><path d="M60 24C52 8 34 6 34 18c0 10 16 10 26 6zM60 24c8-16 26-18 26-6 0 10-16 10-26 6z" fill="#d93648"/><circle cx="60" cy="23" r="6" fill="#a81f35"/>${face(60,68)}`],
+santa:['산타',120,120,santa],
+sleigh:['썰매 배달',170,120,`<g transform="translate(62 2) scale(.72)">${santa}</g><g transform="translate(10 18) scale(.58)">${gift}</g><path d="M8 62c2 26 12 36 34 36h74c20 0 30-14 32-34 0-8 10-8 12-2 2-18-22-20-24 0-2 10-8 14-18 14H60C42 76 34 70 32 60c-2-8-24-8-24 2z" fill="#d93648"/><path d="M12 80c5 13 14 18 30 18h74c12 0 21-5 26-14-8 4-16 5-26 5H44c-14 0-24-2-32-9z" fill="#a81f35"/><path d="M44 98v12M112 98v12M20 112h118c12 0 18-6 18-14" stroke="#ffc94d" stroke-width="6" stroke-linecap="round" fill="none"/>`],
+deer:['길 잃은 루돌프',120,120,`<g stroke="#8a5430" stroke-width="7" stroke-linecap="round" fill="none"><path d="M42 40C38 26 30 22 28 8M34 24L18 20M78 40c4-14 12-18 14-32M86 24l16-4"/></g><ellipse cx="24" cy="54" rx="14" ry="8" fill="#a8693c" transform="rotate(-18 24 54)"/><ellipse cx="96" cy="54" rx="14" ry="8" fill="#a8693c" transform="rotate(18 96 54)"/><path d="M60 32c24 0 34 18 32 40-2 24-14 40-32 40S30 96 28 72c-2-22 8-40 32-40z" fill="#c58150"/><ellipse cx="60" cy="90" rx="25" ry="20" fill="#f3d2b3"/><g fill="#3a1420"><ellipse cx="46" cy="64" rx="3.500" ry="4.800"/><ellipse cx="74" cy="64" rx="3.500" ry="4.800"/></g><circle cx="60" cy="81" r="10" fill="#d93648"/><circle cx="57" cy="78" r="3" fill="#fff" opacity=".8"/><path d="M54 99q6-5 12 0" stroke="#3a1420" stroke-width="2.600" fill="none" stroke-linecap="round"/><path d="M88 58q6 9 0 13-7-4 0-13z" fill="#5aa7e0"/>`],
+gift:['가린 상자',120,120,gift],
+open:['열린 상자',120,120,`<path d="M30 60L8 8h104L90 60z" fill="#ffe79a"/><path d="M42 60L34 4h52l-8 56z" fill="#fff4cb"/>${heart(60,32,1.2,'#d93648')}${heart(32,26,.6,'#f0798a')}${heart(90,24,.7,'#f0798a')}<rect x="20" y="56" width="80" height="54" rx="10" fill="#d93648"/><path d="M84 56h6a10 10 0 0 1 10 10v34a10 10 0 0 1-10 10h-6z" fill="#a81f35"/>${face(60,82)}<g transform="rotate(24 104 52)"><rect x="66" y="42" width="54" height="13" rx="6" fill="#f0596a"/></g>`],
+letter:['산타의 편지',120,120,`<rect x="12" y="30" width="96" height="68" rx="10" fill="#fff"/><path d="M12 88V98a0 0 0 0 0 0 0q0 0 10 0h76q10 0 10-10L72 62H48z" fill="#f7dfe4"/><path d="M14 34l40 34q6 5 12 0l40-34q-3-4-8-4H22q-5 0-8 4z" fill="#f3cdd4"/><circle cx="60" cy="68" r="14" fill="#d93648"/>${heart(60,71,.7,'#fff')}`],
+orange:['귤',120,120,`<circle cx="60" cy="66" r="40" fill="#f48a1c"/><circle cx="57" cy="63" r="37" fill="#ffa63d"/><path d="M60 28c4-14 18-18 28-14-2 12-14 18-28 14z" fill="#2f9468"/><path d="M60 30v-8" stroke="#8a5430" stroke-width="5" stroke-linecap="round"/>${face(60,66)}`],
+onsen:['온천 커플',120,120,`<g stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"><path d="M36 44c-8-10 8-16 0-28M60 38c-8-10 8-16 0-28M84 44c-8-10 8-16 0-28"/></g><ellipse cx="60" cy="66" rx="48" ry="18" fill="#9a5b34"/><ellipse cx="60" cy="64" rx="42" ry="13" fill="#8fd3f0"/><path d="M12 66c0 34 18 46 48 46s48-12 48-46c-6 12-24 18-48 18s-42-6-48-18z" fill="#c58150"/><path d="M92 78c10-4 14-8 16-12 0 34-18 46-44 46 18-6 28-18 28-34z" fill="#9a5b34"/>${face(60,94)}`],
+wand:['요정 봉',120,120,`<path d="M30 106L66 54" stroke="#f0798a" stroke-width="10" stroke-linecap="round"/><path d="M78 10l10 20 22 3-16 16 4 22-20-10-20 10 4-22-16-16 22-3z" fill="#ffc94d"/>${face(78,40)}<path d="M24 34v12M18 40h12M104 84v12M98 90h12" stroke="#ffc94d" stroke-width="4" stroke-linecap="round"/>`],
+flake:['눈송이',60,60,flake(30,30,24,'#5aa7e0',5)],
+heart:['하트',60,60,heart(30,36,1.700,'#d93648')]
+};
+
+const $=q=>document.querySelector(q);
+document.body.insertAdjacentHTML('afterbegin','<svg width="0" height="0" style="position:absolute" aria-hidden="true">'+Object.entries(A).map(([k,[n,w,h,s]])=>`<symbol id="a-${k}" viewBox="0 0 ${w} ${h}">${s}</symbol>`).join('')+'</svg>');
+const a=(k,w=80,c='')=>`<svg class="${c}" width="${w}" height="${Math.round(w*A[k][2]/A[k][1])}" viewBox="0 0 ${A[k][1]} ${A[k][2]}" aria-hidden="true"><use href="#a-${k}"/></svg>`;
+const btn=(t,go,c='')=>`<button class="btn ${c}" data-go="${go}">${t}</button>`;
+const top=(l='')=>`<div class="top"><span>${l||'산타의 중매'}</span><span>${l?'':'12월'}</span></div>`;
+const scr=(c,h,l)=>`<div class="s ${c}">${top(l)}${h}</div>`;
+const say=(k,t,r='')=>`<div class="say ${r}">${a(k,42)}<div class="bub">${t}</div></div>`;
+const el=(off='fire',n=[1,0,1,1,3])=>`<div class="el">${['tree','fire','cookie','bell','snow'].map((k,i)=>`<div class="${k===off?'off':''}">${a(k,40)}${n?n[i]:''}</div>`).join('')}</div>`;
+const G='<div class="g"></div>';
+const qr=(()=>{let s='';const f=(x,y)=>{s+=`<path d="M${x} ${y}h7v7h-7z" fill="#3a1420"/><path d="M${x+1} ${y+1}h5v5h-5z" fill="#fff"/><path d="M${x+2} ${y+2}h3v3h-3z" fill="#3a1420"/>`};for(let y=0;y<21;y++)for(let x=0;x<21;x++){if((x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12)||(x>6&&x<14&&y>6&&y<14))continue;if((x*7+y*11+x*y)%5<2)s+=`<path d="M${x} ${y}h1v1h-1z" fill="#3a1420"/>`}f(0,0);f(14,0);f(0,14);return`<svg class="qr" viewBox="-2 -2 25 25" role="img" aria-label="QR 자리 표시"><rect x="-2" y="-2" width="25" height="25" rx="2" fill="#fff"/>${s}</svg>`})();
+
+const use=(k,x,y,w)=>`<use href="#a-${k}" x="${x}" y="${y}" width="${w}" height="${w}"/>`;
+/* 장식이 걸리는 큰 트리 */
+const SL=[[150,104],[106,158],[194,166],[70,226],[150,218],[230,232],[112,276],[190,282]];
+const tree=(o,c='tr',w=264)=>`<svg class="${c}" width="${w}" height="${Math.round(w*1.15)}" viewBox="0 0 300 345" role="img" aria-label="인연이 걸린 크리스마스 트리"><rect x="130" y="300" width="40" height="40" rx="8" fill="#9a5b34"/><path d="M150 160c26 50 78 84 122 122 14 14 4 28-16 28H44c-20 0-30-14-16-28 44-38 96-72 122-122z" fill="#247a58"/><path d="M150 100c24 46 64 78 100 110 14 14 4 28-14 28H64c-18 0-28-14-14-28 36-32 76-64 100-110z" fill="#2f9468"/><path d="M150 40c20 42 48 70 76 98 12 14 4 26-12 26H86c-16 0-24-12-12-26 28-28 56-56 76-98z" fill="#44b384"/><path d="M74 238q76 26 152 0M54 310q96 26 192 0M92 164q58 20 116 0" stroke="#ffc94d" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M150 8l11 22 24 3-18 17 5 24-22-12-22 12 5-24-18-17 24-3z" fill="#ffc94d"/>${o.map(([k,n],i)=>{const[x,y]=SL[i];return`<circle cx="${x}" cy="${y}" r="27" fill="${n?'#fff':'#2c2152'}"/><circle cx="${x}" cy="${y}" r="27" fill="none" stroke="#ffc94d" stroke-width="3"/>${use(k,x-20,y-21,40)}${n?`<g><rect x="${x-29}" y="${y+18}" width="58" height="19" rx="9" fill="#fff"/><text x="${x}" y="${y+32}" text-anchor="middle" font-size="13" font-weight="700" fill="#3a1420">${n}</text></g>`:`<circle cx="${x+20}" cy="${y-18}" r="10" fill="#d93648"/><text x="${x+20}" y="${y-13}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">?</text>`}`}).join('')}</svg>`;
+const D=n=>[['fire',n],['bell',n],['cookie',n],['tree',n],['snow',n]];
+const V=[['fire',''],['bell','민준'],['cookie','서연'],['tree',''],['snow','하은'],['fire','도윤'],['bell','']];
+/* 행사장 지도 */
+const ROW=[[[1,2,3],[4,5]],[[6,7,8],[9,10]],[[11,12],[13,14]],[[15,16],[17,18]],[[19,20],[21,22]],[[23,24],[25,26]],[[27,28],[29,30]]];
+const KS=['snow','tree','bell','cookie','snow','fire','snow'],pos={};
+ROW.forEach(([l,r],i)=>{l.forEach((t,j)=>pos[t]=[8+j*116+(l.length<3?58:0),50+i*49]);r.forEach((t,j)=>pos[t]=[396+j*116,50+i*49])});
+const seat=(t,s)=>[pos[t][0]+14+s*24,pos[t][1]+30];
+const room=(den,pairs=[])=>{const hot=pairs.flatMap(p=>[p[0],p[1]]);return`<svg class="map" viewBox="0 0 634 398" role="img" aria-label="행사장 자리 지도"><rect x="180" y="4" width="270" height="30" rx="10" fill="#fff"/><text x="315" y="25" text-anchor="middle" font-size="18" fill="#3a1420">스크린</text>${Object.entries(pos).map(([t,[x,y]])=>`<rect x="${x}" y="${y}" width="108" height="43" rx="10" fill="${hot.some(h=>h[0]==t)?'#d93648':'#5a4a97'}"/><text x="${x+9}" y="${y+14}" font-size="12" fill="#fff">${t}조</text>${[0,1,2,3].map(s=>{const[cx,cy]=seat(t,s),h=hot.find(h=>h[0]==t&&h[1]==s),on=h||((t*7+s*13+t*s)%10)<den;return on?use(h?h[2]:KS[(t*3+s*5)%7],cx-(h?15:11),cy-(h?18:12),h?30:22):`<circle cx="${cx}" cy="${cy}" r="4" fill="#8c7bd0"/>`}).join('')}`).join('')}${pairs.map(([p,q])=>{const[a1,b1]=seat(p[0],p[1]),[a2,b2]=seat(q[0],q[1]);return`<path d="M${a1} ${b1-14}Q${(a1+a2)/2} ${Math.min(b1,b2)-60} ${a2} ${b2-14}" stroke="#ffc94d" stroke-width="6" stroke-dasharray="2 11" stroke-linecap="round" fill="none"/>${use('heart',(a1+a2)/2-18,(b1+b2-28)/4+(Math.min(b1,b2)-60)/2-18,36)}`}).join('')}</svg>`};
+const seats=`<div class="st">${ROW.map(([l,r])=>`<div>${l.length<3?'<span style="width:20px"></span>':''}${l.map(t=>`<span class="tb ${t===12?'on':''}">${t}</span>`).join('')}${l.length<3?'<span style="width:19px"></span>':''}<span class="aisle"></span>${r.map(t=>`<span class="tb">${t}</span>`).join('')}</div>`).join('')}</div>`;
+
+const rk=(n,x,y,who,c,sc)=>`<div class="rk ${n===1?'one':''}"><b>${n}</b><div class="duo">${a(x,34)}${a(y,34)}</div><span><b>${who}</b><small>${c}</small></span><b>${sc}</b></div>`;
+const R1=rk(1,'snow','fire','지수 × 도윤','온천 커플',94),R2=rk(2,'cookie','bell','서연 × 민준','간식시간 커플',89),R3=rk(3,'snow','bell','하은 × 민준','눈썰매 커플',85);
+const M6=[['snow','지수'],['bell','민준'],['cookie','서연'],['snow','하은'],['tree','유진'],['fire','도윤']];
+const S=[
+['home','시작','o',0,scr('sk',`<div class="ctr" style="margin-top:14px"><h4 style="font-size:33px">산타의 중매</h4><p>내 스토리에 온 사람 중에<br>인연이 있을지도 몰라요</p></div>${G}<div class="ctr">${a('sleigh',220)}</div>${G}${btn('나는 왜 솔로일까?','')}<p class="c sm">1분이면 돼요 · 로그인 없음</p>`),['사주라는 말 대신 중매와 인연을 먼저 보여줍니다.','혼자 온 심사위원이 처음 보는 화면입니다.'],1],
+['birth','생일 입력','o',0,scr('pk',`<h4>산타의 명부에<br>이름을 올려주세요</h4><span class="lb">닉네임</span><div class="f">지수</div><span class="lb">생년월일 (양력)</span><div class="f">1998년 11월 21일</div><span class="lb">태어난 시간</span><div class="row"><div class="ch">시간 입력</div><div class="ch on">몰라요</div></div><div class="chk"><b>✓</b>만 19세 이상이에요</div><p class="sm dim">생일은 궁합 계산에만 쓰고 다른 사람에게 보여주지 않아요.</p>${G}${btn('진단받기','')}`),['인스타 친구와 본선 객석도 같은 화면을 씁니다.','누르면 다섯 기운이 차례로 켜지고 진단서로 넘어갑니다.'],1],
+['diag','솔로 사유 진단서','o',0,scr('pk',`<div class="card" style="position:relative;padding-bottom:20px"><div class="ctr"><b class="sm" style="color:var(--deep)">솔로 사유 진단서</b>${a('snow',108)}<h4>지수님은 눈 같은 사람</h4></div><p style="margin:10px 0">조용히 스며들지만, 사주에 불이 없어서 좋아해도 티를 안 내요.</p><p class="sm dim" style="padding-right:62px">장점: 한번 쌓이면 쉽게 녹지 않아요</p><div class="stamp">산타<br>인증</div></div>${el()}<p class="sm dim c">숫자는 사주에 들어 있는 기운의 개수예요</p>${G}${btn('내 트리 만들기','')}`),['여기서 처음으로 사주가 근거로 나옵니다.','놀리되 장점으로 끝냅니다.'],1],
+['plan','처량한 계획','o',0,scr('pk',`<h4>올해 가장 처량한<br>크리스마스 계획은?</h4><div class="f" style="min-height:74px;align-items:flex-start">귤 까면서 나 홀로 영화 정주행</div><p class="sm dim">AI 분신이 데이트할 때 이 말을 써요 · 17/40</p>${G}<div class="ctr">${a('orange',140)}</div>${G}${btn('트리에 불 켜기','')}${btn('건너뛰기','','t')}`),['입력은 생일과 이 한 줄뿐입니다.','만나고 싶은 조건과 취향 질문은 없앴습니다.'],1],
+['tree','내 트리 (처음)','o',3,scr('nt',`<h4 class="c">지수님의 트리</h4><p class="c sm">지금은 데모용 장식이에요. 스토리에 올리면<br>진짜 인연이 걸려요.</p><div class="ctr">${tree(D('데모'))}</div>${G}${btn('스토리에 올리기','','y')}${btn('데모 장식 먼저 눌러보기','','t')}`),['데모 장식 5개가 미리 걸려 혼자서도 끝까지 볼 수 있습니다.','진짜 사람이 걸리면 데모 장식은 하나씩 사라집니다.'],1],
+['share','스토리에 올리기','o',0,scr('nt',`<h4 class="c">링크를 복사했어요!</h4><div class="card ctr" style="width:170px;margin:auto;background:var(--red);color:#fff;height:290px;justify-content:center"><span class="j" style="font-size:20px">내 트리에<br>걸려볼 사람?</span>${tree(D('').slice(0,3),'',116)}<span class="slot" style="background:#fff;color:var(--deep)">링크 스티커 자리</span></div><p class="c sm">스토리에서 링크 스티커를 고르고<br>붙여넣기만 하면 돼요</p>${btn('인스타에 올리기','','y')}<div class="row">${btn('이미지 저장','','w')}${btn('링크 복사','','w')}</div>`),['버튼을 누르는 순간 트리 주소를 복사합니다.','공유를 취소해도 내 트리로 돌아옵니다.'],0],
+['tree2','내 트리 (걸린 뒤)','o',3,scr('nt',`<h4 class="c">7명이 걸렸어요</h4><p class="c sm">그중 3명은 몰래 걸었어요. 누굴까요?</p><div class="ctr">${tree(V)}</div>${G}${btn('몰래 건 장식 눌러보기','','y')}${btn('한 번 더 올리기','','t')}`),['하얀 장식은 친구, 보라색 물음표 장식은 몰래 건 사람입니다.','8명이 넘으면 트리를 옆으로 넘겨 봅니다.'],1],
+['tap','장식 톡톡','o',3,scr('sk',`<h4 class="c">누가 몰래 걸었을까요?<br>톡톡 두드려보세요</h4>${G}<div class="ctr">${a('gift',160)}</div>${G}<div style="display:grid;gap:7px"><div class="card" style="padding:9px 12px;display:flex;gap:8px;align-items:center">${a('fire',28)}벽난로 같은 사람이에요</div><div class="card" style="padding:9px 12px;display:flex;gap:8px;align-items:center">${a('onsen',28)}둘이 합치면 온천 커플이에요</div></div><p class="c sm">2 / 3</p>`),['단서 순서: 사물, 커플 이름, 처량한 계획','이름을 짐작할 만한 말은 단서로 쓰지 않습니다.'],1],
+['date','AI 분신 데이트','o',0,scr('pk',`<span class="tag" style="align-self:center">AI 분신의 대화</span>${say('fire','이브에 뭐 해요?')}${say('snow','귤 까면서 영화요.<span class="mk">내가 쓴 계획에서 나온 말</span>','r')}${say('fire','귤 한 박스 들고 갈게요.')}<p class="c j" style="color:var(--deep)">그런데 싸우기 직전!</p>${say('fire','오늘 어땠어요? 솔직하게요!')}${say('snow','좋았어요.','r')}${say('fire','그게 끝이에요?')}${G}<div class="card" style="display:flex;gap:10px;align-items:center;padding:10px 12px">${a('santa',48)}<b>“벽난로는 재촉하지 말고, 눈은 조금만 더 말해줘요.”</b></div>${btn('이 사람, 열어볼까?','')}`),['통하는 장면, 싸우는 장면, 산타의 한마디를 한 화면에 이어서 보여줍니다.','내가 쓴 말이 쓰인 곳을 표시해 AI가 한 일을 보여줍니다.','“왜 이렇게 나왔나요?”를 누르면 사주 근거가 나옵니다.'],1],
+['ask','열어볼래요','o',3,scr('pk',`${G}<div class="ctr">${a('gift',150)}<h4>누군지<br>열어볼래요?</h4><p>이 사람은 이미 공개해도 좋대요.<br>누르면 이브 자정에 열려요.</p></div>${G}${btn('열어볼래요','')}${btn('모르는 채로 둘래요','','t')}<p class="c sm dim">모르는 채로 둬도 상대에게 알리지 않아요</p>`),['몰래 건 사람은 걸 때 이미 동의했으므로 주인만 고르면 됩니다.','누른 뒤에는 남은 시간과 “이브로 건너뛰기 (데모)”를 보여줍니다.'],1],
+['open','이브 자정: 열림','o',3,scr('sk',`<div class="ctr" style="margin-top:8px">${a('open',160)}<h4>벽난로는<br>도윤님이었어요!</h4></div><div class="card ctr"><b>온천 커플</b><p>이브 계획: 귤 한 박스와 눈싸움</p><p class="sm dim">본인이 적은 이름이에요</p></div><p class="c sm">첫마디 추천: “귤 몇 개까지 깔 수 있어요?”</p>${G}${btn('온천 커플 카드 올리기','')}${btn('내 트리로 돌아가기','','w')}`),['데모 장식이면 “데모용 상대”라고 크게 표시합니다.','인스타로 이미 아는 사이라 연락처는 받지 않습니다.'],0],
+['quiet','몰래 건 사람이 보는 화면','o',3,scr('nt',`${G}<div class="ctr">${a('deer',130)}<h4>아직 조용해요</h4><p>지수님의 트리에 몰래 걸려 있어요.<br>열리면 여기에서 알려드릴게요.</p></div>${G}${btn('나도 트리 만들기','','y')}${btn('장식 떼기','','t')}`),['주인이 거절했는지, 아직 안 봤는지 알려주지 않습니다.','걸 때 받은 내 링크로 다시 들어옵니다.'],0],
+['visit','스토리 링크로 들어옴','f',3,scr('nt',`<h4 class="c">지수님이<br>인연을 찾고 있어요</h4><div class="ctr">${tree(V.slice(0,6).map(([k])=>[k,'']),'',230)}</div><p class="c">나는 이 트리에 무슨 커플로 걸릴까요?</p>${G}${btn('걸려보기','','y')}<p class="c sm">생일만 넣으면 돼요 · 앱 설치 없음</p>`),['누르면 2번 생일 입력으로 갑니다.','다른 사람이 건 장식의 이름은 주인에게만 보입니다.'],1],
+['merge','사물 합치기','f',3,scr('pk',`<div class="ctr"><h4>지수님은 눈,<br>나는 벽난로!</h4><p>둘을 합치면 무슨 커플일까요?</p></div>${G}<div class="mg">${a('snow',112)}${a('fire',112)}</div><div class="row c"><b>지수</b><b>나</b></div>${G}<p class="c">눈을 벽난로 쪽으로 밀거나 톡 눌러주세요</p>`),['끌기와 탭 모두 됩니다.','두 사물이 부딪히며 커플 이름으로 바뀝니다.'],1],
+['pair','커플 이름','f',3,scr('rd',`${G}<div class="ctr">${a('onsen',170)}<h4 style="font-size:34px">온천 커플</h4><p>녹거나 끓거나,<br>둘 중 하나예요</p></div><div class="card sm"><b>끌리는 이유</b> 지수님에게 없는 불을 내가 채워줘요<br><b>부딪히는 이유</b> 물과 불은 서로 다투는 사이예요</div>${G}${btn('지수님 트리에 걸기','','y')}${btn('내 스토리에 올리기','','t')}`),['15개 이름을 미리 지어두어 기다리지 않습니다.','여기서 공유하면 새로운 사람이 또 들어옵니다.'],1],
+['hang','친구로 걸까, 몰래 걸까','f',3,scr('pk',`<h4>어떻게 걸까요?</h4><div class="card" style="display:flex;gap:10px;align-items:center">${a('heart',34)}<div><b>친구로 걸기</b><p class="sm dim">지수님에게 내 이름이 보여요</p></div></div><div class="card" style="display:flex;gap:10px;align-items:center;outline:3px solid var(--red)">${a('gift',40)}<div><b>몰래 걸기</b><p class="sm dim">“벽난로 같은 누군가”로만 보여요. 지수님이 열어보면 이브에 공개돼요.</p></div></div><span class="lb">공개될 때 보여줄 이름</span><div class="f">도윤</div><span class="lb">내 처량한 계획 (선택)</span><div class="f">귤 한 박스와 눈싸움</div><p class="sm dim">걸린 사람이 적으면 누군지 짐작할 수도 있어요.</p>${G}${btn('몰래 걸기','')}`),['이 서비스에서 가장 설레는 선택입니다.','처음에는 아무것도 고르지 않은 상태로 보여줍니다.'],1],
+['done','걸렸어요','f',3,scr('nt',`${G}<div class="ctr">${a('fire',130)}<h4>몰래 걸렸어요!</h4><p>이제 당신 차례예요.<br>내 트리에는 누가 걸릴까요?</p></div>${G}${btn('나도 트리 만들기','','y')}${btn('내 확인 링크 복사','','w')}`),['이미 생일을 넣었으니 바로 내 진단서로 이어집니다.','이 버튼이 다음 사람을 데려오는 핵심입니다.'],0],
+['room','방 만들기','r',0,scr('pk',`<h4>누구랑 순위를<br>볼까요?</h4><span class="lb">방 이름</span><div class="f">올해도 솔로인 우리들</div><div class="ctr" style="margin-top:10px">${a('sleigh',180)}</div><div class="card"><b>친구들은 이렇게 들어와요</b><p class="sm">링크를 누르고 생일만 넣으면 끝.<br>생일은 서로 볼 수 없어요.</p></div>${G}${btn('링크 만들고 단톡방에 보내기','')}<p class="c sm dim">2명부터 30명까지 · 로그인 없음</p>`),['진단을 받은 사람은 방 이름만 정하면 됩니다.','보낼 말도 같이 복사합니다: “우리 중에 크리스마스에 붙여놔야 할 두 사람은?”'],1],
+['join','단톡방 링크로 들어옴','r',0,scr('nt',`<h4 class="c">올해도 솔로인 우리들</h4><div class="ctr">${tree(M6.slice(0,5),'',230)}</div><p class="c">5명이 모였어요.<br>내가 들어가면 1위가 바뀔까요?</p>${G}${btn('나도 들어가기','','y')}<p class="c sm">닉네임과 생일만 넣으면 돼요</p>`),['누르면 2번 생일 입력으로 갔다가 순위판으로 바로 돌아옵니다.','친구가 들어올 때마다 트리에 장식이 하나 걸립니다.'],1],
+['wait','3명이 모이면 열려요','r',0,scr('nt',`${G}<div class="ctr">${tree(M6.slice(0,2),'',210)}<h4>한 명만 더 오면<br>순위가 열려요</h4><p>지금 2명 · 3명부터 공개</p></div>${G}${btn('친구 더 부르기','','y')}${btn('데모 방 먼저 보기','','t')}`),['결과를 조금 미뤄 친구를 부르게 만듭니다.','혼자 온 심사위원은 “데모 방”으로 순위판까지 바로 봅니다.'],1],
+['swap','1위가 바뀌었어요','r',3,scr('rd',`${G}<div class="ctr"><span class="tag">방금 도윤님이 들어왔어요</span><h4 style="font-size:32px">1위가 바뀌었어요!</h4><div style="display:flex">${a('snow',112)}${a('fire',112)}</div><h4>온천 커플</h4><p>지수 × 도윤, 94점</p></div><div class="card sm c">서연 × 민준은 2위로 내려갔어요</div>${G}${btn('새 순위 보기','','y')}${btn('단톡방에 알리기','','t')}`),['친구를 더 부르고 싶게 만드는 화면입니다.','알림은 보내지 않고, 방을 열어둔 사람에게만 보입니다.'],1],
+['rank','케미 순위판','r',0,scr('pk',`<div class="c"><span class="tag">6명 · 15쌍 중에서</span></div><h4 class="c">크리스마스에<br>붙여놔야 할 두 사람</h4>${R1}${R2}${R3}<div class="card" style="background:var(--sky);margin-top:4px"><b class="sm">나와 제일 잘 맞는 사람</b><p>도윤, 우리 둘은 온천 커플</p></div>${G}${btn('1위 분신 데이트 보기','')}<div class="row">${btn('순위 올리기','','w')}${btn('친구 더 부르기','','w')}</div>`),['3위까지만 보여줍니다. 꼴찌와 낮은 점수는 보여주지 않습니다.','내가 순위에 없어도 나와 제일 잘 맞는 사람은 항상 나옵니다.','같은 두 사람은 언제 봐도 같은 점수가 나옵니다.'],1],
+['mission','1위에게 온 산타의 미션','r',0,scr('pk',`<div class="ctr">${a('santa',96)}<h4>산타의 미션이<br>도착했어요</h4><p class="sm dim">1위 지수 × 도윤에게</p></div><div class="card"><b>이브에 귤 한 박스 나눠 까기</b><p style="margin-top:4px">지수는 “귤 까면서 영화”, 도윤은 “귤 한 박스”라고 적었어요. 이미 답이 나왔네요.</p><span class="mk" style="margin-top:8px">둘이 쓴 계획으로 AI가 만들었어요</span></div><div class="card" style="background:var(--gold)"><b>단톡방에 붙여넣기</b><p>“둘이 영화 뭐 볼 건지 여기서 정해.”</p></div>${G}${btn('미션 복사해서 보내기','')}${btn('순위로 돌아가기','','t')}`),['기존 랭킹 서비스와 가장 다른 점입니다.','순위에서 끝나지 않고 실제 약속으로 이어집니다.','계획을 적지 않았으면 커플 이름에 맞춰 준비된 미션을 줍니다.'],0],
+['qr','QR로 입장','l',2,scr('sk',`${G}<div class="ctr">${a('santa',140)}<h4>이 방에 내 인연이<br>있을까요?</h4><p>성수 아키스케치</p></div>${G}${btn('참여하기','')}<p class="c sm">이름은 받지 않아요 · 30초면 돼요</p>`),['누르면 2번 생일 입력에서 닉네임만 뺀 화면으로 갑니다.','이미 생일을 넣은 폰은 바로 자리 고르기로 갑니다.'],1],
+['seat','내 자리 고르기','l',2,scr('nt',`<h4>어디에 앉아 있나요?</h4><div class="c" style="background:#fff;color:var(--ink);border-radius:8px;width:120px;margin:0 auto">스크린</div>${seats}<p class="c j" style="font-size:18px">12조에서 몇 번째 자리?</p><div class="row">${[1,2,3,4].map(n=>`<div class="ch ${n===3?'on':''}">${n}</div>`).join('')}</div><div class="chk"><b>✓</b>큰 화면에 내 자리가 나와도 좋아요</div>${G}${btn('불 켜기','','y')}`),['조를 먼저 누르고 자리 번호를 고릅니다.','공개 동의는 꺼진 상태가 기본입니다. 끄면 전체 통계에만 들어갑니다.','이미 누가 고른 자리면 다른 번호를 고르게 합니다.'],1],
+['lit','내 자리에 불이 켜짐','l',2,scr('nt',`${G}<div class="ctr">${a('snow',160)}<h4>12조 3번에<br>눈이 켜졌어요</h4><p>앞의 큰 화면을 봐주세요</p></div><div class="card ctr"><b>지금 63명이 켜졌어요</b></div>${G}<p class="c sm">산타가 궁합을 보는 중이에요. 화면을 켜두세요.</p>`),['발표가 시작되면 화면이 저절로 바뀝니다.','2초마다 새 소식을 확인합니다.'],0],
+['win','당신이에요!','l',2,scr('rd',`${G}<div class="ctr">${a('onsen',150)}<h4 style="font-size:36px">당신이에요!</h4><p>25조의 벽난로와<br><b>오늘의 찰떡궁합 1위</b></p></div>${G}${btn('저예요! 큰 화면에 손 흔들기','','y')}${btn('조용히 있을래요','','t')}`),['TOP 3에 오른 여섯 명의 폰에만 나옵니다.','“저예요!”를 누르면 큰 화면 자리에 하트가 터집니다.','누르지 않아도 발표는 그대로 이어집니다.'],0],
+['rest','발표가 끝난 뒤','l',2,scr('sk',`<div class="ctr" style="margin-top:16px"><h4>이 방에서 나와<br>가장 잘 맞는 사물은</h4>${a('tree',130)}<h4>트리!</h4><p>합치면 화이트 크리스마스 커플</p></div>${G}<p class="c">내 친구 중에는 누가 잘 맞을까요?</p>${btn('내 트리 만들어 스토리에 올리기','')}`),['TOP 3가 아닌 사람도 결과를 하나씩 받습니다.','본선 참여자가 그대로 인스타 사용자로 이어집니다.'],0]
+];
+const GT={o:'내 트리를 만드는 사람',f:'스토리 링크로 들어온 친구',r:'단톡방에서 순위를 보는 친구들',l:'본선에서 QR로 들어온 객석'},PR=['오늘 꼭','같은 화면 다시 쓰기','본선용','시간이 남으면'];
+const PAIR1=[[[12,2,'snow'],[25,1,'fire']]];
+const side=(m,h)=>`<div class="side">${m}<div>${h}</div></div>`;
+const B=[
+['QR 띄우기','발표 첫 화면입니다. QR은 배포한 주소로 바꿉니다.','pk',`<div class="r"><div style="display:grid;gap:2cqw;text-align:left"><span class="j">이 방에 내 인연이<br>있을까요?</span><span>QR을 찍고 자리를 골라주세요</span>${a('sleigh')}</div>${qr}</div>`],
+['자리마다 불이 켜져요','참여할 때마다 자리에 사물이 하나씩 켜집니다. 이 시간에 서비스를 설명합니다.','n mp2',side(room(6),`<span class="j">63명</span><span>불을 켰어요</span>${qr}`)],
+['이 방의 기운','가장 많은 사물로 한 번 웃기고 넘어갑니다.','pk',`<span class="j">이 방은 눈이 제일 많아요</span><span>그래서 춥습니다</span>${[['snow',38],['tree',21],['bell',17],['cookie',14],['fire',10]].map(([k,n])=>`<div class="r" style="gap:2cqw"><svg viewBox="0 0 120 120" style="width:5.4cqw"><use href="#a-${k}"/></svg><div class="bar" style="height:4cqw"><i style="width:${n*2}%"></i></div><b>${n}%</b></div>`).join('')}`],
+['3위와 2위 발표','한 쌍씩 선으로 이어지고 커플 이름이 나옵니다.','n mp2',side(room(7,[[[3,1,'bell'],[18,2,'cookie']],[[27,2,'fire'],[9,1,'tree']]]),`<span class="j">찰떡궁합 2위</span><div class="r" style="gap:1cqw">${a('fire')}${a('tree')}</div><span class="j" style="font-size:4.4cqw">모닥불 커플</span><span>9조와 27조</span>`)],
+['1위 발표','두 자리가 깜빡이고 두 사람의 폰에도 동시에 알림이 뜹니다.','n mp2',side(room(7,PAIR1),`<span class="j">찰떡궁합 1위!</span><div class="r">${a('onsen')}</div><span class="j" style="font-size:4.8cqw">온천 커플</span><span>12조 눈, 25조 벽난로</span>`)],
+['최종 순위','1위 발표 뒤 한 화면에 모아 보여줍니다. 사진 찍기 좋은 화면입니다.','pk',`<span class="j">오늘의 찰떡궁합</span>${[['1위','snow','fire','온천 커플','12조와 25조'],['2위','fire','tree','모닥불 커플','27조와 9조'],['3위','bell','cookie','간식시간 커플','3조와 18조']].map(([n,x,y,c,t],i)=>`<div style="display:grid;grid-template-columns:11cqw 18cqw 1fr auto;align-items:center;gap:2cqw;width:82cqw;background:${i?'#fff':'var(--gold)'};border-radius:2.4cqw;padding:1.2cqw 2.6cqw;font-size:3.6cqw;text-align:left"><b>${n}</b><div style="display:flex">${[x,y].map(k=>`<svg viewBox="0 0 120 120" style="width:8cqw"><use href="#a-${k}"/></svg>`).join('')}</div><b>${c}</b><span>${t}</span></div>`).join('')}`],
+['1위의 분신 데이트','발표를 시작할 때 1위 후보의 대화를 미리 만들어 둡니다.','pk',`<span class="j">AI 분신이 먼저 만나봤어요</span><div class="r">${a('fire')}<div class="bub" style="font-size:4cqw">오늘 어땠어요? 솔직하게요!</div></div><div class="r"><div class="bub" style="font-size:4cqw;background:var(--gold)">좋았어요.</div>${a('snow')}</div><div class="r"><div class="bub" style="font-size:4cqw">그게 끝이에요?</div></div>`],
+['마무리','참여한 실제 인원만 셉니다. 데모는 빼야 합니다.','',`<span class="j">오늘 이 방에 63명이<br>함께 불을 켰어요</span><div class="r">${['tree','fire','cookie','bell','snow'].map(k=>a(k)).join('')}</div><span style="font-size:4.4cqw">당신은 혼자가 아니었습니다</span>`],
+['참여가 적을 때','10명이 안 되면 미리 준비한 데모로 바꾸고 “데모”라고 표시합니다.','n mp2',side(room(8,PAIR1),`<span class="tag" style="font-size:3.4cqw">데모 화면</span><span class="j" style="font-size:5cqw">와이파이가<br>안 될 때도<br>발표는 계속</span>`)]
+];
+const T=[['0:00','“이 방에 인연이 있을까요?” QR 띄우기','모두 폰을 꺼내게 합니다.'],['0:20','산타의 중매가 무엇인지 설명','그동안 자리마다 불이 켜집니다.'],['1:30','이 방의 기운 공개','“눈이 제일 많네요. 그래서 춥습니다.”'],['2:00','3위, 2위, 1위 발표','1위에서 잠깐 멈추고 두 사람의 폰을 울립니다.'],['3:00','1위의 AI 분신 데이트','“계산은 사주 규칙으로, 대화는 AI가 합니다.”'],['3:50','인스타에서는 이렇게 쓰여요','내 트리에 몰래 건 장식을 하나 열어 보여줍니다.'],['4:30','사업성과 마무리','솔로파티와 송년회용 판매, 발렌타인에 다시 열기'],];
+const P=[['snow','fire','온천 커플','녹거나 끓거나 둘 중 하나','다툼'],['snow','tree','화이트 크리스마스 커플','같이 있으면 풍경이 돼요','도움'],['snow','cookie','슈거파우더 커플','솔솔 뿌리면 달콤해요','다툼'],['snow','bell','눈썰매 커플','신나면 아무도 못 말려요','도움'],['fire','tree','모닥불 커플','불붙으면 밤새 얘기해요','도움'],['fire','cookie','갓 구운 커플','처음부터 따끈따끈해요','도움'],['fire','bell','대장간 커플','부딪힐수록 단단해져요','다툼'],['tree','cookie','오너먼트 커플','한쪽이 늘 매달려요','다툼'],['tree','bell','트리 꼭대기 커플','서로 주인공이 되고 싶어요','다툼'],['cookie','bell','간식시간 커플','종 치면 일단 먹어요','도움'],['snow','snow','눈사람 커플','둘이 포개야 완성돼요','닮음'],['fire','fire','캠프파이어 커플','누가 좀 말려주세요','닮음'],['tree','tree','숲속 커플','각자 서 있어도 편해요','닮음'],['cookie','cookie','과자집 커플','집 밖으로 안 나가요','닮음'],['bell','bell','캐럴 커플','둘 다 말이 안 끝나요','닮음']];
+
+const num=s=>S.indexOf(s)+1,G3=['o','f','r','l'];
+$('#htree').innerHTML=tree(V,'tr',430);
+$('#i1').innerHTML=['snow','heart','fire','gift'].map(k=>a(k,64)).join('');$('#i3').innerHTML=['cookie','bell','tree','fire'].map(k=>a(k,64)).join('');$('#i2').innerHTML=['santa','bell','tree','onsen'].map(k=>a(k,64)).join('');
+$('#map').innerHTML=G3.map(g=>`<div class="mp"><h3>${GT[g]}</h3><div>${S.filter(s=>s[2]===g).map(s=>`<a class="${s[6]?'n':''}" href="#s-${s[0]}"><div class="ph still" inert>${s[4]}</div><b>${num(s)}. ${s[1]}</b></a>`).join('')}</div></div>`).join('');
+$('#gal').innerHTML=G3.map(g=>`<div class="part"><h2 style="font-size:30px">${GT[g]}</h2><div class="gal">${S.filter(s=>s[2]===g).map(s=>`<article id="s-${s[0]}"><div class="ph still" inert>${s[4]}</div><div><span class="pr p${s[3]}">${PR[s[3]]}</span><h3>${num(s)}. ${s[1]}</h3><ul>${s[5].map(x=>`<li>${x}</li>`).join('')}</ul></div></article>`).join('')}</div></div>`).join('');
+$('#tv').innerHTML=B.map(([t,n,c,h])=>`<div><div class="b ${c}"><div>${h}</div></div><h3>${t}</h3><p>${n}</p></div>`).join('');
+$('#tm').innerHTML=T.map(([t,x,y])=>`<li><b>${t}</b><span><strong>${x}</strong></span><span>${y}</span></li>`).join('');
+$('#st1').innerHTML=`<div class="story" style="background:var(--night);color:#fff;padding-top:34px"><span class="j" style="font-size:27px">내 트리에<br>걸려볼 사람?</span>${tree(V.slice(0,6).map(([k])=>[k,'']),'',186)}<span class="slot" style="background:#fff;color:var(--deep)">링크 스티커 자리</span><span>몰래 걸어도 돼요</span></div>`;
+$('#st2').innerHTML=`<div class="story" style="background:var(--red);color:#fff"><b>산타가 이어준</b><span class="j" style="font-size:33px">온천 커플</span>${a('onsen',130)}<p>녹거나 끓거나<br>둘 중 하나예요</p><span class="slot" style="background:#fff;color:var(--deep)">링크 스티커 자리</span><span style="flex:1"></span><span class="j">산타의 중매</span></div>`;
+$('#st3').innerHTML=`<div class="story" style="background:var(--pink)"><span class="j" style="font-size:23px">크리스마스에<br>붙여놔야 할 두 사람</span><div style="display:grid;gap:8px;width:100%;text-align:left">${[['snow','fire','온천 커플'],['cookie','bell','간식시간 커플'],['snow','bell','눈썰매 커플']].map(([x,y,c],i)=>`<div class="rk ${i?'':'one'}" style="padding:8px"><b>${i+1}</b><div class="duo">${a(x,30)}${a(y,30)}</div><span style="font-size:14px"><b>${c}</b></span></div>`).join('')}</div><span class="slot" style="background:#fff;color:var(--deep)">링크 스티커 자리</span><span>너희 방 1위는 누구야?</span></div>`;
+$('#cp').innerHTML=P.map(([x,y,n,t,r])=>`<div>${a(x,38)}${a(y,38)}<span><b>${n}</b><small>${t} · ${r==='다툼'?'서로 다투는 사이':r==='도움'?'서로 돕는 사이':'서로 닮은 사이'}</small></span></div>`).join('');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,55 @@
+# AI 작업 규칙
+
+이 저장소는 네 명이 각자 AI로 동시에 작업한다. **다른 사람의 담당 파일을 고치지 않는 것이 가장 중요한 규칙이다.**
+
+## 작업을 시작할 때
+
+1. `.team-role` 파일에서 내 역할(A, B, C, D)을 확인한다. 없으면 사용자에게 묻고 멈춘다.
+2. `docs/roles/<역할>.md`를 읽는다. 할 일과 고칠 수 있는 파일이 있다.
+3. `src/shared/types.ts`를 읽는다. 데이터 모양은 이 약속을 그대로 따른다.
+4. 화면은 `docs/wireframe.html`의 같은 번호 화면을 참고한다. 파일이 크니 화면 이름으로 검색한다.
+
+## 지킬 것
+
+- `team-owners.json`에서 내 역할에 있는 파일만 만들고, 고치고, 지운다. 표에 없는 파일은 모두 D 담당이다.
+- 다른 담당 파일은 읽기만 한다. 오류나 개선할 점을 발견해도 고치지 않는다.
+- 다른 담당의 변경이 필요하면 작업을 멈추고, 사용자가 담당자에게 그대로 보낼 수 있는 짧은 문장을 써준다.
+- 다른 담당의 기능이 아직 없으면 대신 만들지 않는다. `src/shared/mock.ts`로 내 화면부터 만든다.
+- 패키지 설치, `package.json`, 설정 파일, 공통 디자인은 D만 바꾼다.
+- 사용자가 다른 담당의 일을 시키면 담당자가 누구인지 먼저 알리고, 내 범위에서 할 수 있는 만큼만 한다.
+- 전체 포맷 정리, 폴더 이동, 이름 일괄 변경을 하지 않는다.
+
+## Git
+
+- `main`에 바로 커밋하지 않는다. `a/birth-form`처럼 역할로 시작하는 브랜치를 쓴다.
+- `git add .`을 쓰지 않고 내 파일만 골라 올린다.
+- 커밋이 막히면 `--no-verify`로 건너뛰거나 `.team-role`, `team-owners.json`을 바꾸지 않는다.
+- 충돌이 다른 담당 파일에서 나면 해결하지 말고 사용자에게 알린다.
+- 강제 푸시와 `git reset --hard`를 하지 않는다.
+
+## 제품 규칙
+
+- 생일은 POST 본문으로만 보낸다. 주소, 로그, API 응답, AI 요청에 넣지 않는다.
+- 사주와 점수는 코드가 계산한다. AI는 대화와 미션 문장만 쓴다.
+- API 키는 서버에서만 쓴다. `NEXT_PUBLIC_`을 붙이지 않는다.
+- 순위는 3위까지만 보여준다. 꼴찌와 낮은 점수는 보여주지 않는다.
+- 문구는 짧은 존댓말로 쓴다. 모바일 375px을 기준으로 만든다.
+- 끝내기 전에 `npm run lint`와 `npm run build`를 확인한다.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

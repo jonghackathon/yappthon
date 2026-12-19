@@ -1,0 +1,6 @@
+{
+  "A": ["src/app/page.tsx", "src/app/start/", "src/components/start/", "src/lib/saju/"],
+  "B": ["src/app/room/", "src/components/room/", "src/lib/match/"],
+  "C": ["src/app/date/", "src/app/mission/", "src/app/api/ai/", "src/components/ai/", "src/lib/ai/"],
+  "D": ["*"]
+}
