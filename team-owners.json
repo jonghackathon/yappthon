@@ -1,6 +1,14 @@
 {
-  "A": ["src/app/page.tsx", "src/app/layout.tsx", "src/app/globals.css", "src/app/start/", "src/app/share/", "src/components/start/", "src/components/share/", "src/components/ui/", "public/"],
-  "B": ["src/app/room/", "src/app/date/", "src/app/mission/", "src/components/room/", "src/components/date/"],
-  "C": ["src/app/api/saju/", "src/app/api/ai/", "src/lib/saju/", "src/lib/match/", "src/lib/ai/"],
-  "D": ["*"]
+  "branches": {
+    "minseo": "A",
+    "choiho": "B",
+    "jaewon": "C",
+    "jongtae": "D"
+  },
+  "files": {
+    "A": ["src/app/page.tsx", "src/app/layout.tsx", "src/app/globals.css", "src/app/start/", "src/app/share/", "src/components/start/", "src/components/share/", "src/components/ui/", "public/"],
+    "B": ["src/app/room/", "src/app/date/", "src/app/mission/", "src/components/room/", "src/components/date/"],
+    "C": ["src/app/api/saju/", "src/app/api/ai/", "src/lib/saju/", "src/lib/match/", "src/lib/ai/"],
+    "D": ["*"]
+  }
 }
