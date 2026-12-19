@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { Snow } from "@/components/ui/Snow";
 
 export const metadata: Metadata = {
   title: "얍커톤 프로젝트",
@@ -9,7 +10,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko" className="h-full antialiased">
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <Snow />
+        {children}
+      </body>
     </html>
   );
 }
