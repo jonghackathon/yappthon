@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { JoinInput } from "@/shared/types";
-import { Btn, Card, Gap, LinkBtn, Obj, Screen } from "./Parts";
+import { Btn, Card, Gap, Obj, Screen } from "./Parts";
 
 /** 18. 방 만들기 */
 export function RoomNew() {
@@ -43,9 +43,9 @@ export function RoomNew() {
   return (
     <Screen tone="cream">
       <h1 className="text-[23px]">
-        누구랑 순위를
+        궁합 순위 방의
         <br />
-        볼까요?
+        이름을 지어요
       </h1>
       <label htmlFor="room-name" className="-mb-1.5 text-[13px] text-sub">
         방 이름
@@ -66,6 +66,8 @@ export function RoomNew() {
         <p className="text-[13px]">
           링크를 누르고 생일만 넣으면 끝.
           <br />
+          2명부터 30명까지 들어올 수 있어요.
+          <br />
           생일은 서로 볼 수 없어요.
         </p>
       </Card>
@@ -73,10 +75,6 @@ export function RoomNew() {
       <Btn disabled={!name.trim() || busy} onClick={create}>
         링크 만들고 단톡방에 보내기
       </Btn>
-      <p className="text-center text-[13px] text-sub">2명부터 30명까지 · 로그인 없음</p>
-      <LinkBtn href="/tree/new" v="text">
-        단톡방 대신 내 트리 만들기
-      </LinkBtn>
     </Screen>
   );
 }
