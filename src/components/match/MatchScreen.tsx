@@ -9,7 +9,7 @@ import type { MatchOverview, UserProfile } from "@/shared/types";
 
 type DateDraft = { year: string; month: string; day: string };
 type TimeDraft = { ampm: string; hour: string; minute: string };
-type Tab = "candidates" | "incoming" | "matched";
+type Tab = "candidates" | "incoming" | "matched" | "profile";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const YEARS = Array.from({ length: 2025 - 1950 + 1 }, (_, i) => {
@@ -390,72 +390,74 @@ export function MatchScreen({ initialMode = "signup" }: { initialMode?: "login" 
 
   const { me, candidates, incoming, outgoing, matched } = overview;
 
+  const navItems: { key: Tab; label: string; badge?: number; icon: React.ReactNode }[] = [
+    {
+      key: "candidates",
+      label: "추천",
+      badge: candidates.length,
+      icon: (
+        <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 3l2.4 5.2L20 10l-4.2 3.8L17 19.5 12 16.6 7 19.5l1.2-5.7L4 10l5.6-1.8L12 3z" />
+        </svg>
+      ),
+    },
+    {
+      key: "incoming",
+      label: "받은 중매",
+      badge: incoming.length,
+      icon: (
+        <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="M3 7l9 6 9-6" />
+        </svg>
+      ),
+    },
+    {
+      key: "matched",
+      label: "성사",
+      badge: matched.length,
+      icon: (
+        <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 20.5s-7-4.5-9-8.7C1.5 8.5 3.6 5 7 5c2 0 3.7 1.1 5 2.8C13.3 6.1 15 5 17 5c3.4 0 5.5 3.5 4 6.8-2 4.2-9 8.7-9 8.7z" />
+        </svg>
+      ),
+    },
+    {
+      key: "profile",
+      label: "내 정보",
+      icon: (
+        <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6" />
+        </svg>
+      ),
+    },
+  ];
+
+  const tabTitle: Record<Tab, string> = {
+    candidates: "산타가 고른 추천 인연",
+    incoming: "도착한 중매 신청",
+    matched: "성사된 인연",
+    profile: "내 프로필 & 트리",
+  };
+
   return (
     <Screen tone="cream">
       <div className="flex items-center justify-between">
         <Link href="/" className="text-sm text-sub underline underline-offset-4">
           ← 홈으로
         </Link>
-        <button type="button" onClick={handleLogout} className="text-sm text-sub underline underline-offset-4">
-          로그아웃
-        </button>
+        {me.treeCode && (
+          <Link
+            href={`/tree/${me.treeCode}`}
+            className="rounded-xl bg-red px-3 py-1 font-jua text-sm text-white shadow-xs"
+          >
+            내 트리 보기
+          </Link>
+        )}
       </div>
 
-      {/* 내 프로필 카드 */}
-      <Card className="flex flex-col gap-2.5">
-        <div className="flex items-center gap-3">
-          <Image
-            src={`/characters/char-${me.element}.webp`}
-            alt={ELEMENTS[me.element].name}
-            width={52}
-            height={52}
-            unoptimized
-            className="size-13 rounded-full bg-pink"
-          />
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5">
-              <b className="truncate text-lg">{me.nickname}</b>
-              <Tag>{ELEMENTS[me.element].name}</Tag>
-            </div>
-          </div>
-          {me.treeCode && (
-            <Link
-              href={`/tree/${me.treeCode}`}
-              className="rounded-xl bg-red px-3 py-1.5 font-jua text-sm text-white shadow-xs"
-            >
-              내 트리
-            </Link>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Input
-            placeholder="연락처 (@인스타ID · 오픈채팅)"
-            value={editContact}
-            maxLength={80}
-            onChange={(e) => setEditContact(e.target.value)}
-            className="min-h-10 text-sm"
-          />
-          <button
-            type="button"
-            disabled={savingProfile}
-            onClick={() => saveProfile({ contact: editContact })}
-            className="shrink-0 rounded-xl bg-pink px-3 py-2 text-sm font-bold text-deep"
-          >
-            저장
-          </button>
-        </div>
-
-        <label className="flex cursor-pointer items-center justify-between text-xs text-sub">
-          <span>사주 매칭 추천에 내 프로필 공개하기</span>
-          <input
-            type="checkbox"
-            className="size-4 accent-red"
-            checked={me.matchingOpen}
-            onChange={(e) => saveProfile({ matchingOpen: e.target.checked })}
-          />
-        </label>
-      </Card>
+      <Title>{tabTitle[tab]}</Title>
 
       {toast && (
         <div role="status" className="rounded-2xl bg-pine px-3 py-2 text-center text-sm font-medium text-white shadow-xs">
@@ -463,187 +465,267 @@ export function MatchScreen({ initialMode = "signup" }: { initialMode?: "login" 
         </div>
       )}
 
-      {/* 3개 탭 */}
-      <div className="flex gap-1.5">
-        <Choice on={tab === "candidates"} onClick={() => setTab("candidates")} className="text-sm">
-          추천 ({candidates.length})
-        </Choice>
-        <Choice on={tab === "incoming"} onClick={() => setTab("incoming")} className="text-sm">
-          받은 중매 ({incoming.length})
-        </Choice>
-        <Choice on={tab === "matched"} onClick={() => setTab("matched")} className="text-sm">
-          성사 ({matched.length})
-        </Choice>
+      <div className="pb-24">
+        {/* 탭 1: 사주 궁합 높은 추천 인연 */}
+        {tab === "candidates" && (
+          <div className="flex flex-col gap-2.5">
+            {candidates.length === 0 ? (
+              <Card className="py-8 text-center text-sm text-sub">
+                아직 추천할 인연이 없어요. 친구들에게 트리 링크를 공유해 보세요!
+              </Card>
+            ) : (
+              candidates.map((c) => (
+                <Card key={c.userId} className="flex flex-col gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <Image
+                      src={`/characters/char-${c.element}.webp`}
+                      alt={ELEMENTS[c.element].name}
+                      width={44}
+                      height={44}
+                      unoptimized
+                      className="size-11 rounded-full bg-pink"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <b className="truncate">{c.nickname}</b>
+                        <span className="text-xs text-sub">{c.coupleName}</span>
+                      </div>
+                      <p className="truncate text-xs text-sub">{c.goodReason}</p>
+                    </div>
+                    <Tag>{c.score}점</Tag>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      disabled={busyId === c.userId}
+                      onClick={() => sendRequest(c.userId, c.nickname)}
+                      className="min-h-10 text-base"
+                    >
+                      {busyId === c.userId ? "보내는 중..." : "중매 신청하기"}
+                    </Button>
+                    {c.treeCode && (
+                      <LinkButton
+                        href={`/tree/${c.treeCode}`}
+                        variant="white"
+                        className="min-h-10 shrink-0 basis-28 text-sm leading-6"
+                      >
+                        선물 걸기
+                      </LinkButton>
+                    )}
+                  </div>
+                </Card>
+              ))
+            )}
+          </div>
+        )}
+
+        {/* 탭 2: 받은 중매 요청 */}
+        {tab === "incoming" && (
+          <div className="flex flex-col gap-2.5">
+            {incoming.length === 0 ? (
+              <Card className="py-8 text-center text-sm text-sub">아직 도착한 중매 신청이 없어요.</Card>
+            ) : (
+              incoming.map((r) => (
+                <Card key={r.id} className="flex flex-col gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <Image
+                      src={`/characters/char-${r.partner.element}.webp`}
+                      alt={ELEMENTS[r.partner.element].name}
+                      width={44}
+                      height={44}
+                      unoptimized
+                      className="size-11 rounded-full bg-pink"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <b>{r.partner.nickname}님이 중매를 신청했어요</b>
+                      <p className="text-xs text-sub">
+                        {r.coupleName} · {r.goodReason}
+                      </p>
+                    </div>
+                    <Tag>{r.score}점</Tag>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      disabled={busyId === r.id}
+                      onClick={() => respond(r.id, "accept", r.partner.nickname)}
+                      className="min-h-10 text-base"
+                    >
+                      수락하기
+                    </Button>
+                    <Button
+                      variant="white"
+                      disabled={busyId === r.id}
+                      onClick={() => respond(r.id, "reject", r.partner.nickname)}
+                      className="min-h-10 basis-24 text-base"
+                    >
+                      다음에
+                    </Button>
+                  </div>
+                </Card>
+              ))
+            )}
+
+            {outgoing.length > 0 && (
+              <div className="mt-2 flex flex-col gap-1.5">
+                <p className="text-xs text-sub">내가 보낸 중매 ({outgoing.length})</p>
+                {outgoing.map((r) => (
+                  <Card key={r.id} className="flex items-center justify-between py-2.5 text-sm">
+                    <span>
+                      <b>{r.partner.nickname}</b> · {r.coupleName} ({r.score}점)
+                    </span>
+                    <span className="text-xs text-sub">응답 대기 중</span>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* 탭 3: 성사된 인연 (연락처 공개) */}
+        {tab === "matched" && (
+          <div className="flex flex-col gap-2.5">
+            {matched.length === 0 ? (
+              <Card className="py-8 text-center text-sm text-sub">
+                아직 성사된 인연이 없어요. 추천 탭에서 먼저 중매를 신청해 보세요!
+              </Card>
+            ) : (
+              matched.map((r) => (
+                <Card key={r.id} className="flex flex-col gap-2 border-gold bg-gold/15">
+                  <div className="flex items-center gap-2.5">
+                    <Image
+                      src={`/characters/char-${r.partner.element}.webp`}
+                      alt={ELEMENTS[r.partner.element].name}
+                      width={44}
+                      height={44}
+                      unoptimized
+                      className="size-11 rounded-full bg-white"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <b>🎉 {r.partner.nickname}님과 매칭 성사!</b>
+                      <p className="text-xs text-sub">
+                        {r.coupleName} · {r.score}점
+                      </p>
+                    </div>
+                  </div>
+                  <div className="rounded-xl bg-white px-3 py-2 text-sm">
+                    <span className="text-xs text-sub">상대 연락처: </span>
+                    <b>{r.partner.contact || "아직 연락처가 등록되지 않았어요"}</b>
+                  </div>
+                  <div className="flex gap-2">
+                    {r.partner.contact && (
+                      <Button
+                        variant="gold"
+                        className="min-h-10 text-base"
+                        onClick={async () => {
+                          await navigator.clipboard?.writeText(r.partner.contact ?? "").catch(() => {});
+                          flash("연락처를 복사했어요!");
+                        }}
+                      >
+                        연락처 복사
+                      </Button>
+                    )}
+                    {r.partner.treeCode && (
+                      <LinkButton href={`/tree/${r.partner.treeCode}`} variant="white" className="min-h-10 text-base">
+                        상대 트리 보기
+                      </LinkButton>
+                    )}
+                  </div>
+                </Card>
+              ))
+            )}
+          </div>
+        )}
+
+        {/* 탭 4: 내 프로필 & 설정 */}
+        {tab === "profile" && (
+          <div className="flex flex-col gap-3">
+            <Card className="flex flex-col gap-3">
+              <div className="flex items-center gap-3">
+                <Image
+                  src={`/characters/char-${me.element}.webp`}
+                  alt={ELEMENTS[me.element].name}
+                  width={56}
+                  height={56}
+                  unoptimized
+                  className="size-14 rounded-full bg-pink"
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center gap-1.5">
+                    <b className="truncate text-lg">{me.nickname}</b>
+                    <Tag>{ELEMENTS[me.element].name}</Tag>
+                  </div>
+                  <p className="text-xs text-sub">산타의 중매 회원</p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Input
+                  placeholder="연락처 (@인스타ID · 오픈채팅)"
+                  value={editContact}
+                  maxLength={80}
+                  onChange={(e) => setEditContact(e.target.value)}
+                  className="min-h-10 text-sm"
+                />
+                <button
+                  type="button"
+                  disabled={savingProfile}
+                  onClick={() => saveProfile({ contact: editContact })}
+                  className="shrink-0 rounded-xl bg-pink px-3 py-2 text-sm font-bold text-deep"
+                >
+                  저장
+                </button>
+              </div>
+
+              <label className="flex cursor-pointer items-center justify-between text-xs text-sub">
+                <span>사주 매칭 추천에 내 프로필 공개하기</span>
+                <input
+                  type="checkbox"
+                  className="size-4 accent-red"
+                  checked={me.matchingOpen}
+                  onChange={(e) => saveProfile({ matchingOpen: e.target.checked })}
+                />
+              </label>
+            </Card>
+
+            {me.treeCode && (
+              <LinkButton href={`/tree/${me.treeCode}`}>내 트리 보러가기</LinkButton>
+            )}
+            <Button variant="white" onClick={handleLogout}>
+              로그아웃
+            </Button>
+          </div>
+        )}
       </div>
 
-      {/* 탭 1: 사주 궁합 높은 추천 인연 */}
-      {tab === "candidates" && (
-        <div className="flex flex-col gap-2.5">
-          {candidates.length === 0 ? (
-            <Card className="py-6 text-center text-sm text-sub">
-              아직 추천할 인연이 없어요. 친구들에게 트리 링크를 공유해 보세요!
-            </Card>
-          ) : (
-            candidates.map((c) => (
-              <Card key={c.userId} className="flex flex-col gap-2">
-                <div className="flex items-center gap-2.5">
-                  <Image
-                    src={`/characters/char-${c.element}.webp`}
-                    alt={ELEMENTS[c.element].name}
-                    width={44}
-                    height={44}
-                    unoptimized
-                    className="size-11 rounded-full bg-pink"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <b className="truncate">{c.nickname}</b>
-                      <span className="text-xs text-sub">{c.coupleName}</span>
-                    </div>
-                    <p className="truncate text-xs text-sub">{c.goodReason}</p>
-                  </div>
-                  <Tag>{c.score}점</Tag>
-                </div>
-                <div className="flex gap-2">
-                  <Button
-                    disabled={busyId === c.userId}
-                    onClick={() => sendRequest(c.userId, c.nickname)}
-                    className="min-h-10 text-base"
-                  >
-                    {busyId === c.userId ? "보내는 중..." : "중매 신청하기"}
-                  </Button>
-                  {c.treeCode && (
-                    <LinkButton
-                      href={`/tree/${c.treeCode}`}
-                      variant="white"
-                      className="min-h-10 shrink-0 basis-28 text-sm leading-6"
-                    >
-                      선물 걸기
-                    </LinkButton>
-                  )}
-                </div>
-              </Card>
-            ))
-          )}
-        </div>
-      )}
-
-      {/* 탭 2: 받은 중매 요청 */}
-      {tab === "incoming" && (
-        <div className="flex flex-col gap-2.5">
-          {incoming.length === 0 ? (
-            <Card className="py-6 text-center text-sm text-sub">아직 도착한 중매 신청이 없어요.</Card>
-          ) : (
-            incoming.map((r) => (
-              <Card key={r.id} className="flex flex-col gap-2">
-                <div className="flex items-center gap-2.5">
-                  <Image
-                    src={`/characters/char-${r.partner.element}.webp`}
-                    alt={ELEMENTS[r.partner.element].name}
-                    width={44}
-                    height={44}
-                    unoptimized
-                    className="size-11 rounded-full bg-pink"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <b>{r.partner.nickname}님이 중매를 신청했어요</b>
-                    <p className="text-xs text-sub">
-                      {r.coupleName} · {r.goodReason}
-                    </p>
-                  </div>
-                  <Tag>{r.score}점</Tag>
-                </div>
-                <div className="flex gap-2">
-                  <Button
-                    disabled={busyId === r.id}
-                    onClick={() => respond(r.id, "accept", r.partner.nickname)}
-                    className="min-h-10 text-base"
-                  >
-                    수락하기
-                  </Button>
-                  <Button
-                    variant="white"
-                    disabled={busyId === r.id}
-                    onClick={() => respond(r.id, "reject", r.partner.nickname)}
-                    className="min-h-10 basis-24 text-base"
-                  >
-                    다음에
-                  </Button>
-                </div>
-              </Card>
-            ))
-          )}
-
-          {outgoing.length > 0 && (
-            <div className="mt-2 flex flex-col gap-1.5">
-              <p className="text-xs text-sub">내가 보낸 중매 ({outgoing.length})</p>
-              {outgoing.map((r) => (
-                <Card key={r.id} className="flex items-center justify-between py-2.5 text-sm">
-                  <span>
-                    <b>{r.partner.nickname}</b> · {r.coupleName} ({r.score}점)
+      {/* 하단 고정 바텀 네비게이션 */}
+      <nav
+        aria-label="사주 매칭 메뉴"
+        className="fixed bottom-0 left-1/2 z-30 grid w-full max-w-[430px] -translate-x-1/2 grid-cols-4 border-t border-pink/80 bg-white/95 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-4px_16px_rgba(58,20,32,0.06)] backdrop-blur-md"
+      >
+        {navItems.map((item) => {
+          const active = tab === item.key;
+          return (
+            <button
+              key={item.key}
+              type="button"
+              aria-current={active ? "page" : undefined}
+              onClick={() => setTab(item.key)}
+              className={`relative flex flex-col items-center gap-0.5 rounded-xl py-1 transition-colors ${
+                active ? "font-bold text-red" : "text-sub"
+              }`}
+            >
+              <span className="relative">
+                {item.icon}
+                {typeof item.badge === "number" && item.badge > 0 && (
+                  <span className="absolute -top-1.5 -right-2.5 flex min-w-4 items-center justify-center rounded-full bg-red px-1 text-[10px] leading-4 font-bold text-white">
+                    {item.badge}
                   </span>
-                  <span className="text-xs text-sub">응답 대기 중</span>
-                </Card>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* 탭 3: 성사된 인연 (연락처 공개) */}
-      {tab === "matched" && (
-        <div className="flex flex-col gap-2.5">
-          {matched.length === 0 ? (
-            <Card className="py-6 text-center text-sm text-sub">
-              아직 성사된 인연이 없어요. 추천 탭에서 먼저 중매를 신청해 보세요!
-            </Card>
-          ) : (
-            matched.map((r) => (
-              <Card key={r.id} className="flex flex-col gap-2 border-gold bg-gold/15">
-                <div className="flex items-center gap-2.5">
-                  <Image
-                    src={`/characters/char-${r.partner.element}.webp`}
-                    alt={ELEMENTS[r.partner.element].name}
-                    width={44}
-                    height={44}
-                    unoptimized
-                    className="size-11 rounded-full bg-white"
-                  />
-                  <div className="min-w-0 flex-1">
-                    <b>🎉 {r.partner.nickname}님과 매칭 성사!</b>
-                    <p className="text-xs text-sub">
-                      {r.coupleName} · {r.score}점
-                    </p>
-                  </div>
-                </div>
-                <div className="rounded-xl bg-white px-3 py-2 text-sm">
-                  <span className="text-xs text-sub">상대 연락처: </span>
-                  <b>{r.partner.contact || "아직 연락처가 등록되지 않았어요"}</b>
-                </div>
-                <div className="flex gap-2">
-                  {r.partner.contact && (
-                    <Button
-                      variant="gold"
-                      className="min-h-10 text-base"
-                      onClick={async () => {
-                        await navigator.clipboard?.writeText(r.partner.contact ?? "").catch(() => {});
-                        flash("연락처를 복사했어요!");
-                      }}
-                    >
-                      연락처 복사
-                    </Button>
-                  )}
-                  {r.partner.treeCode && (
-                    <LinkButton href={`/tree/${r.partner.treeCode}`} variant="white" className="min-h-10 text-base">
-                      상대 트리 보기
-                    </LinkButton>
-                  )}
-                </div>
-              </Card>
-            ))
-          )}
-        </div>
-      )}
+                )}
+              </span>
+              <span className="text-[11px]">{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
     </Screen>
   );
 }
