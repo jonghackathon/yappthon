@@ -127,7 +127,7 @@ function RankRow({ n, pair, code }: { n: number; pair: RankedPair; code: string 
 function Rank({ room, demo }: { room: RoomView; demo: boolean }) {
   const n = room.members.length;
   return (
-    <Screen tone="pink">
+    <Screen tone="cream">
       {demo && <DemoBadge />}
       <div className="text-center">
         <Tag>

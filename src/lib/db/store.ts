@@ -58,8 +58,27 @@ export function dbError(error: { message: string }): Error {
 export const isCode = (code: string) => /^[a-z0-9]{4,12}$/.test(code);
 
 const newCode = () => Array.from({ length: 6 }, () => CODE_CHARS[randomInt(CODE_CHARS.length)]).join("");
-const hash = (token: string) => createHash("sha256").update(token).digest("hex");
+export const hash = (token: string) => createHash("sha256").update(token).digest("hex");
 const cookieName = (code: string) => `yp_${code}`;
+
+/** 이 방(트리)에 대해 이 브라우저가 가진 토큰의 sha256. 없으면 null */
+export async function viewerHash(code: string): Promise<string | null> {
+  const token = (await cookies()).get(cookieName(code))?.value;
+  return token ? hash(token) : null;
+}
+
+/** 본인 확인 토큰을 새로 만들어 쿠키로 굽고, 저장할 sha256을 돌려준다. */
+export async function issueToken(code: string): Promise<string> {
+  const token = randomBytes(24).toString("base64url");
+  (await cookies()).set(cookieName(code), token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: COOKIE_MAX_AGE,
+  });
+  return hash(token);
+}
 
 export async function findRoom(code: string, kind?: Kind): Promise<RoomRow> {
   const missing = new ApiError(404, kind === "tree" ? "없는 트리예요." : kind === "room" ? "없는 방이에요." : "없는 링크예요.");
@@ -84,19 +103,19 @@ export async function getMembers(ids: string[]): Promise<MemberRow[]> {
 
 /** 쿠키로 이 방에 들어온 사람인지 확인한다. 아니면 null */
 export async function viewerId(room: RoomRow): Promise<string | null> {
-  const token = (await cookies()).get(cookieName(room.code))?.value;
-  if (!token) return null;
+  const tokenHash = await viewerHash(room.code);
+  if (!tokenHash) return null;
   const { data, error } = await db()
     .from("members")
     .select("id")
     .eq("room_id", room.id)
-    .eq("token_hash", hash(token))
+    .eq("token_hash", tokenHash)
     .maybeSingle();
   if (error) throw dbError(error);
   return (data?.id as string | undefined) ?? null;
 }
 
-const sajuOf = (m: MemberRow): SajuResult => ({ element: m.element, counts: m.counts });
+export const sajuOf = (m: MemberRow): SajuResult => ({ element: m.element, counts: m.counts });
 
 /**
  * 사람을 방이나 트리에 넣고 궁합을 계산해 저장한다. 본인 확인 쿠키도 굽는다.
@@ -113,7 +132,7 @@ export async function addMember(room: RoomRow, input: JoinInput): Promise<Member
   if (found) return found;
   if (members.length >= CAPACITY[room.kind]) throw new ApiError(409, "자리가 다 찼어요.");
 
-  const token = randomBytes(24).toString("base64url");
+  const tokenHash = await issueToken(room.code);
   const { data, error } = await db()
     .from("members")
     .insert({
@@ -123,20 +142,12 @@ export async function addMember(room: RoomRow, input: JoinInput): Promise<Member
       counts: saju.counts,
       day_pillar: dayPillar,
       plan: input.plan,
-      token_hash: hash(token),
+      token_hash: tokenHash,
     })
     .select(MEMBER_COLUMNS)
     .single();
   if (error) throw dbError(error);
   const me = data as MemberRow;
-
-  (await cookies()).set(cookieName(room.code), token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: COOKIE_MAX_AGE,
-  });
 
   // 방은 먼저 들어온 모두와, 트리는 주인하고만 짝을 짓는다.
   const partners =
@@ -224,11 +235,13 @@ export async function findPair(roomId: string, pairId: string): Promise<PairRow 
   return (data as PairRow | null) ?? null;
 }
 
-export function toMember(m: MemberRow): Member {
+type MemberLike = Pick<MemberRow, "id" | "nickname" | "element">;
+
+export function toMember(m: MemberLike): Member {
   return { id: m.id, nickname: m.nickname, element: m.element };
 }
 
-export function toRanked(p: PairRow, byId: Map<string, MemberRow>): RankedPair {
+export function toRanked(p: PairRow, byId: Map<string, MemberLike>): RankedPair {
   const a = byId.get(p.a_id);
   const b = byId.get(p.b_id);
   if (!a || !b) throw new Error("짝의 사람을 찾지 못했습니다.");

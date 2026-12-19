@@ -26,7 +26,7 @@ export function MissionScreen({ code }: { code: string }) {
 
   if (!mission) {
     return (
-      <Screen tone="pink">
+      <Screen tone="cream">
         <Gap />
         <p className="text-center">산타가 미션을 고르는 중이에요</p>
         <Gap />
@@ -42,7 +42,7 @@ export function MissionScreen({ code }: { code: string }) {
   };
 
   return (
-    <Screen tone="pink">
+    <Screen tone="cream">
       {demo && <DemoBadge />}
       <div className="flex flex-col items-center gap-2 text-center">
         <Santa size={96} expression="proud" />
