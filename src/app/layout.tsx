@@ -1,14 +1,59 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://yappthon.vercel.app";
+const TITLE = "안산잘부 — 산타의 중매";
+const DESCRIPTION =
+  "내 트리에 걸린 친구 중 나와 사주 궁합 1위는 누구? 생일 공개 없이 1분 만에 확인하는 크리스마스 산타의 중매";
+
 export const metadata: Metadata = {
-  title: "산타의 중매",
-  description: "내 스토리에 온 사람 중에 인연이 있을지도 몰라요",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: TITLE,
+    template: "%s | 안산잘부",
+  },
+  description: DESCRIPTION,
+  keywords: [
+    "안산잘부",
+    "산타의 중매",
+    "크리스마스 트리",
+    "사주 궁합",
+    "만세력 궁합",
+    "크리스마스 이벤트",
+    "인스타 스토리",
+  ],
+  openGraph: {
+    type: "website",
+    locale: "ko_KR",
+    url: SITE_URL,
+    siteName: "안산잘부",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1536,
+        height: 1024,
+        alt: "안산잘부 — 산타의 중매 캐릭터",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+    images: ["/og-image.png"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  themeColor: "#fdf6ec",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
