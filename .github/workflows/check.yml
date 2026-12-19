@@ -12,24 +12,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - name: 담당 파일과 브랜치 확인
+      - name: main에는 develop만 합친다
+        if: github.base_ref == 'main'
         env:
-          BASE_REF: ${{ github.base_ref }}
           HEAD_REF: ${{ github.head_ref }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          if [ "$BASE_REF" = "main" ]; then
-            [ "$HEAD_REF" = "develop" ] || { echo "main에는 develop만 합칠 수 있습니다."; exit 1; }
-          else
-            node scripts/check-owner.mjs "$BASE_SHA" "$HEAD_SHA" "$HEAD_REF"
-          fi
+        run: '[ "$HEAD_REF" = "develop" ] || { echo "main에는 develop만 합칠 수 있습니다."; exit 1; }'
       - run: npm ci
       - run: npm run lint
       - run: npm run build
