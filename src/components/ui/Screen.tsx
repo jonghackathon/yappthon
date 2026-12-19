@@ -1,0 +1,27 @@
+import type { ReactNode } from "react";
+
+const tones = {
+  white: "bg-white text-ink",
+  pink: "bg-pink text-ink",
+  red: "bg-red text-white",
+  night: "bg-night text-white",
+  sky: "bg-sky text-ink",
+} as const;
+
+export type Tone = keyof typeof tones;
+
+/** 한 화면. 375px 기준, 큰 화면에서는 가운데 430px로 보인다. */
+export function Screen({ tone = "white", children }: { tone?: Tone; children: ReactNode }) {
+  return (
+    <div className={`flex min-h-dvh flex-1 flex-col ${tones[tone]}`}>
+      <main className="mx-auto flex w-full max-w-[430px] flex-1 flex-col gap-3 px-5 pt-10 pb-6">
+        {children}
+      </main>
+    </div>
+  );
+}
+
+/** 남는 공간을 채워 버튼을 아래로 민다. */
+export function Gap() {
+  return <div className="flex-1" />;
+}

@@ -1,14 +1,26 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "얍커톤 프로젝트",
-  description: "2026 YAPP x goorm AI 해커톤",
+  title: "산타의 중매",
+  description: "내 스토리에 온 사람 중에 인연이 있을지도 몰라요",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ko" className="h-full antialiased">
+      <head>
+        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap"
+        />
+      </head>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );
