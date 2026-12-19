@@ -46,6 +46,3 @@ next-env.d.ts
 # AI 대화 기록은 비밀 값이 섞일 수 있어 커밋하지 않는다
 /ai-history/
 *_History.zip
-
-# 내 역할 (사람마다 다름)
-/.team-role
