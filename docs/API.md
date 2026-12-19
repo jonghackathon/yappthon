@@ -68,11 +68,23 @@
 | `src/lib/manse` | 생일 → 네 기둥 |
 | `src/lib/saju` | 네 기둥 → 사물, 기운 개수 |
 | `src/lib/match` | 두 사람 → 점수, 커플 이름 |
-| `src/lib/report/index.ts` | 두 사람 → 결과지 근거와 규칙 문장 |
+| `src/lib/report/manse.ts` | 만세력(일주)으로 찾는 궁합 근거: 십성, 짝의 자리, 천간합, 일지의 합과 충, 신강과 신약, 음양 |
+| `src/lib/report/index.ts` | 다섯 기운으로 찾는 근거, 근거 모으기(`buildEvidence`), 규칙 결과지(`buildReport`) |
 | `src/lib/report/prompt.ts` | 근거 → AI 프롬프트, AI 답 검사, `{A}` `{B}` 이름 채우기 |
-| `src/lib/report/model.ts` | **AI를 정하면 여기만 채운다.** 지금은 null을 돌려준다 |
+| `src/lib/report/model.ts` | 결과지 프롬프트를 AI에 보낸다. `src/lib/ai/model.ts`를 쓴다 |
 | `src/lib/db` | 저장, 조회, 누가 볼 수 있는지. AI 저장(`loadAiResult`, `saveAiResult`, `canCallAi`), 1위 짝 조회(`getTopPair`) |
 | `supabase/schema.sql` | 테이블. Supabase SQL Editor에서 실행한다 |
+
+## 결과지를 AI로 쓰려면
+
+서버 환경 변수 `AI_GATEWAY_API_KEY`와 `AI_GATEWAY_MODEL`이 둘 다 있어야 AI가 쓴다. 없으면 규칙 결과지가 나간다(`.env.example` 참고).
+Vercel AI Gateway 무료 등급에서는 `google/gemini-2.5-flash-lite`가 3초쯤에 답하고 검사를 통과했다. 다른 모델은 크레딧을 사야 열린다.
+
+1. 코드가 일주와 기운 개수로 근거를 찾는다(보통 8~11개, 중요한 순서).
+2. 근거를 전부 프롬프트에 넣어 AI에게 4~6개를 골라 쓰게 한다. 이름은 `{A}`, `{B}`, 생일과 일주의 아래 글자는 보내지 않는다.
+3. 답의 모양과 길이를 검사하고 짝마다 한 번만 저장한다. 실패하거나 10초가 넘으면 규칙 결과지(근거 앞의 6개)를 보여준다.
+
+규칙 검사: `node --experimental-strip-types src/lib/report/report.test.mjs` (Node 22.6 이상)
 
 ## 입력 제한
 

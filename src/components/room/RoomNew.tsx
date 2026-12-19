@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { JoinInput } from "@/shared/types";
-import { Btn, Card, Gap, Obj, Screen } from "./Parts";
+import { Btn, Card, Gap, LinkBtn, Obj, Screen } from "./Parts";
 
 /** 18. 방 만들기 */
 export function RoomNew() {
@@ -74,6 +74,9 @@ export function RoomNew() {
         링크 만들고 단톡방에 보내기
       </Btn>
       <p className="text-center text-[13px] text-sub">2명부터 30명까지 · 로그인 없음</p>
+      <LinkBtn href="/tree/new" v="text">
+        단톡방 대신 내 트리 만들기
+      </LinkBtn>
     </Screen>
   );
 }
