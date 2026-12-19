@@ -8,6 +8,8 @@ export type SajuResult = {
   element: Element;
   /** 사주에 들어 있는 기운의 개수 */
   counts: Record<Element, number>;
+  /** 태어난 날의 기둥(일주). 10천간·배우자궁 심화 풀이에 사용 */
+  dayPillar?: string;
 };
 
 /** 생일 입력. 서버로 보낼 때만 쓰고 다시 돌려주지 않는다. */
