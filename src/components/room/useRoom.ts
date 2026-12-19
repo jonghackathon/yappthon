@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 import { mockRoom } from "@/shared/mock";
 import type { RoomView } from "@/shared/types";
 
@@ -13,15 +13,19 @@ export function useRoom(code: string) {
   useEffect(() => {
     if (demo) return;
     let alive = true;
+    let last = "";
     const load = async () => {
       try {
         const res = await fetch(`/api/rooms/${encodeURIComponent(code)}`, { cache: "no-store" });
         if (!res.ok) throw new Error(String(res.status));
-        const data: RoomView = await res.json();
-        if (alive) {
-          setRoom(data);
-          setError(false);
-        }
+        const text = await res.text();
+        if (!alive) return;
+        setError(false);
+        // 바뀐 게 없으면 그대로 둔다. 안 그러면 3초마다 화면 전환이 돈다.
+        if (text === last) return;
+        last = text;
+        // 순위 줄이 움직이며 바뀌려면 transition 안에서 바꿔야 한다
+        startTransition(() => setRoom(JSON.parse(text) as RoomView));
       } catch {
         if (alive) setError(true);
       }
