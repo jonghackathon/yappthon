@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button, Card, Choice, ChoiceGroup, ELEMENTS, Gap, Hint, Input, Label, LinkButton, Screen, Tag, Title } from "@/components/ui";
 import { WheelSheet, type WheelColumn } from "@/components/start/WheelSheet";
 import type { MatchOverview, UserProfile } from "@/shared/types";
@@ -68,26 +68,41 @@ export function MatchScreen({ initialMode = "signup" }: { initialMode?: "login" 
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState("");
 
-  const flash = (msg: string) => {
+  const prevCountsRef = useRef<{ matched: number; incoming: number } | null>(null);
+
+  const flash = useCallback((msg: string) => {
     setToast(msg);
     window.setTimeout(() => setToast((cur) => (cur === msg ? "" : cur)), 2600);
-  };
-
-  const load = useCallback(async () => {
-    try {
-      const res = await fetch("/api/match", { cache: "no-store" });
-      if (res.status === 401) {
-        setOverview(null);
-        return;
-      }
-      if (!res.ok) return;
-      const data = (await res.json()) as MatchOverview;
-      setOverview(data);
-      setEditContact(data.me.contact);
-    } finally {
-      setLoading(false);
-    }
   }, []);
+
+  const load = useCallback(
+    async (syncContact = true) => {
+      try {
+        const res = await fetch("/api/match", { cache: "no-store" });
+        if (res.status === 401) {
+          setOverview(null);
+          prevCountsRef.current = null;
+          return;
+        }
+        if (!res.ok) return;
+        const data = (await res.json()) as MatchOverview;
+        const prev = prevCountsRef.current;
+        if (prev) {
+          if (data.matched.length > prev.matched) {
+            flash("🎉 새로운 중매가 성사됐어요!");
+          } else if (data.incoming.length > prev.incoming) {
+            flash("💌 새로운 중매 신청이 도착했어요!");
+          }
+        }
+        prevCountsRef.current = { matched: data.matched.length, incoming: data.incoming.length };
+        setOverview(data);
+        if (syncContact) setEditContact(data.me.contact);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [flash],
+  );
 
   useEffect(() => {
     let active = true;
@@ -96,10 +111,12 @@ export function MatchScreen({ initialMode = "signup" }: { initialMode?: "login" 
         if (!active) return;
         if (res.status === 401 || !res.ok) {
           setOverview(null);
+          prevCountsRef.current = null;
           return;
         }
         const data = (await res.json()) as MatchOverview;
         if (!active) return;
+        prevCountsRef.current = { matched: data.matched.length, incoming: data.incoming.length };
         setOverview(data);
         setEditContact(data.me.contact);
       })
@@ -110,6 +127,25 @@ export function MatchScreen({ initialMode = "signup" }: { initialMode?: "login" 
       active = false;
     };
   }, []);
+
+  // 로그인 상태일 때 4초마다 + 화면 복귀 시 새로고침 없이 중매/성사 상태 자동 갱신
+  const loggedIn = overview !== null;
+  useEffect(() => {
+    if (!loggedIn) return;
+    const poll = () => {
+      if (document.visibilityState === "visible") {
+        void load(false);
+      }
+    };
+    const timer = window.setInterval(poll, 4000);
+    window.addEventListener("focus", poll);
+    document.addEventListener("visibilitychange", poll);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("focus", poll);
+      document.removeEventListener("visibilitychange", poll);
+    };
+  }, [loggedIn, load]);
 
   const dateColumns = useMemo<WheelColumn[]>(() => {
     const maxDay = daysInMonth(dateDraft.year, dateDraft.month);
@@ -243,10 +279,7 @@ export function MatchScreen({ initialMode = "signup" }: { initialMode?: "login" 
 
     return (
       <Screen tone="cream">
-        <div className="flex items-center justify-between">
-          <Link href="/" className="text-sm text-sub underline underline-offset-4">
-            ← 홈으로
-          </Link>
+        <div className="flex justify-end">
           <Tag>산타의 중매</Tag>
         </div>
 
@@ -443,21 +476,17 @@ export function MatchScreen({ initialMode = "signup" }: { initialMode?: "login" 
 
   return (
     <Screen tone="cream">
-      <div className="flex items-center justify-between">
-        <Link href="/" className="text-sm text-sub underline underline-offset-4">
-          ← 홈으로
-        </Link>
+      <div className="flex items-center justify-between gap-2">
+        <Title>{tabTitle[tab]}</Title>
         {me.treeCode && (
           <Link
             href={`/tree/${me.treeCode}`}
-            className="rounded-xl bg-red px-3 py-1 font-jua text-sm text-white shadow-xs"
+            className="shrink-0 rounded-full bg-red px-3.5 py-1.5 font-jua text-sm text-white shadow-[0_3px_0_#a81f35] active:translate-y-0.5"
           >
-            내 트리 보기
+            내 트리
           </Link>
         )}
       </div>
-
-      <Title>{tabTitle[tab]}</Title>
 
       {toast && (
         <div role="status" className="rounded-2xl bg-pine px-3 py-2 text-center text-sm font-medium text-white shadow-xs">
@@ -708,7 +737,10 @@ export function MatchScreen({ initialMode = "signup" }: { initialMode?: "login" 
               key={item.key}
               type="button"
               aria-current={active ? "page" : undefined}
-              onClick={() => setTab(item.key)}
+              onClick={() => {
+                setTab(item.key);
+                void load(false);
+              }}
               className={`relative flex flex-col items-center gap-0.5 rounded-xl py-1 transition-colors ${
                 active ? "font-bold text-red" : "text-sub"
               }`}

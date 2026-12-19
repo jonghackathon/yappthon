@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { CSSProperties, MouseEvent, ReactNode } from "react";
 import type { Element, Member, PairReport, ReportPerson, ReportPoint } from "@/shared/types";
 import "./report.css";
@@ -167,15 +167,12 @@ function Story({ report, code, pairId }: { report: PairReport; code: string; pai
   });
   const [all, setAll] = useState(start.all);
   const [scene, setScene] = useState(start.scene);
-  const total = report.points.length;
-  const [shown, setShown] = useState(start.picked ? total : 1);
   const [copied, setCopied] = useState(false);
   const [unlocked, setUnlocked] = useState(false);
 
   const next = useCallback(() => {
-    if (scene === POINTS_SCENE && shown < total) setShown(shown + 1);
-    else if (scene < LAST) setScene(scene + 1);
-  }, [scene, shown, total]);
+    if (scene < LAST) setScene(scene + 1);
+  }, [scene]);
   const prev = useCallback(() => setScene((s) => Math.max(0, s - 1)), []);
 
   useEffect(() => {
@@ -218,7 +215,6 @@ function Story({ report, code, pairId }: { report: PairReport; code: string; pai
           className={`${btn} bg-white text-red`}
           onClick={() => {
             setScene(0);
-            setShown(1);
             setAll(!all);
           }}
         >
@@ -264,9 +260,7 @@ function Story({ report, code, pairId }: { report: PairReport; code: string; pai
     if ((e.target as HTMLElement).closest("button, a")) return;
     next();
   };
-  const fill = (i: number) =>
-    i < scene ? 100 : i > scene ? 0 : scene === POINTS_SCENE ? Math.round((shown / total) * 100) : 100;
-  const moreHere = scene === POINTS_SCENE && shown < total;
+  const fill = (i: number) => (i <= scene ? 100 : 0);
 
   return (
     <div
@@ -311,7 +305,7 @@ function Story({ report, code, pairId }: { report: PairReport; code: string; pai
           </Center>
         )}
         {scene === POINTS_SCENE && (
-          <Points report={report} shown={shown} unlocked={unlocked} onUnlock={() => setUnlocked(true)} />
+          <Points report={report} unlocked={unlocked} onUnlock={() => setUnlocked(true)} />
         )}
         {scene === LAST && (
           <Center>
@@ -332,7 +326,7 @@ function Story({ report, code, pairId }: { report: PairReport; code: string; pai
               </button>
             )}
             <button type="button" className={`${btn} bg-gold text-ink`} onClick={next}>
-              {moreHere ? `다음 메모 (${shown}/${total})` : "다음"}
+              다음
             </button>
           </div>
         )}
@@ -566,7 +560,7 @@ function PointCard({ point, people, animate }: { point: ReportPoint; people: Mem
     <div className={`rounded-[20px] bg-white p-3.5 text-ink ${animate ? "rp-rise" : ""}`}>
       <span className={`inline-block rounded-full px-2.5 py-0.5 text-[12px] font-bold ${tone.className}`}>{tone.label}</span>
       <h3 className="mt-1 text-lg">{point.title}</h3>
-      <p className="text-sm leading-snug">
+      <p className="mt-1 text-sm leading-relaxed">
         <Hi text={point.body} people={people} />
       </p>
     </div>
@@ -624,25 +618,18 @@ function PremiumPoints({
   );
 }
 
-/** 5. 메모를 한 장씩 */
+/** 5. 산타의 장부 메모 (무료 2개 + 나머지 프리미엄 잠금을 한 번에 표시) */
 function Points({
   report,
-  shown,
   unlocked,
   onUnlock,
 }: {
   report: PairReport;
-  shown: number;
   unlocked: boolean;
   onUnlock: () => void;
 }) {
-  const end = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    end.current?.scrollIntoView({ block: "end", behavior: "smooth" });
-  }, [shown, unlocked]);
-  const visible = report.points.slice(0, shown);
-  const freePoints = visible.slice(0, 2);
-  const paidPoints = visible.slice(2);
+  const freePoints = report.points.slice(0, 2);
+  const paidPoints = report.points.slice(2);
   return (
     <>
       <h2 className="text-center text-[21px]">산타가 장부에 적어 둔 메모</h2>
@@ -656,10 +643,6 @@ function Points({
         onUnlock={onUnlock}
         animate
       />
-      {shown < report.points.length && (
-        <p className="rp-blink text-center text-[13px] text-sub">눌러서 다음 메모를 펼쳐 보세요</p>
-      )}
-      <div ref={end} />
     </>
   );
 }

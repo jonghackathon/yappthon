@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { QRCodeSVG } from "qrcode.react";
 import { useEffect, useRef, useState } from "react";
 import type { RankedPair, TreeView } from "@/shared/types";
@@ -126,6 +127,30 @@ function preview(tree: TreeView, as: string | null): TreeView {
   return tree;
 }
 
+function BackBar() {
+  const router = useRouter();
+  return (
+    <div className="flex items-center justify-between">
+      <button
+        type="button"
+        onClick={() => (window.history.length > 1 ? router.back() : router.push("/"))}
+        className="inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 font-jua text-sm text-white backdrop-blur-xs transition-transform active:scale-95"
+      >
+        <svg viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12.5 5L7.5 10l5 5" />
+        </svg>
+        뒤로
+      </button>
+      <Link
+        href="/match"
+        className="inline-flex items-center rounded-full bg-gold px-3.5 py-1.5 font-jua text-sm text-ink shadow-[0_3px_0_#d99b1e] transition-transform active:translate-y-0.5"
+      >
+        사주 매칭
+      </Link>
+    </div>
+  );
+}
+
 function Count({ tree }: { tree: TreeView }) {
   return (
     <div className="text-center">
@@ -208,6 +233,7 @@ function Owner({ tree, demo }: { tree: TreeView; demo: boolean }) {
 
   return (
     <Screen tone="night">
+      <BackBar />
       {demo && <DemoBadge />}
       <h1 className="text-center text-[23px]">{tree.name}</h1>
       <Count tree={tree} />
@@ -290,6 +316,7 @@ function Visitor({ tree, demo, notice }: { tree: TreeView; demo: boolean; notice
 
   return (
     <Screen tone="night">
+      <BackBar />
       {demo && <DemoBadge />}
       <h1 className="text-center text-[23px]">
         {tree.owner.nickname}님이
@@ -328,6 +355,7 @@ function Guest({ tree, pair, demo, fresh }: { tree: TreeView; pair: RankedPair; 
   const rank = tree.ranking.findIndex((p) => p.pairId === pair.pairId) + 1;
   return (
     <Screen tone="night">
+      <BackBar />
       {demo && <DemoBadge />}
       <h1 className="text-center text-[23px]">{fresh ? `${tree.name}에 걸렸어요!` : tree.name}</h1>
       <Count tree={tree} />
