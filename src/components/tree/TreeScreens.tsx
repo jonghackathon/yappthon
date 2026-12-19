@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import type { RankedPair, TreeView } from "@/shared/types";
 import { Btn, Card, DemoBadge, ELEMENT_NAME, Gap, LinkBtn, Obj, Screen, Tag } from "@/components/room/Parts";
 import { TreeArt } from "./TreeArt";
+import { Matchmaker } from "./TreeScreen";
 import { useTree } from "./useTree";
 import "./tree.css";
 
@@ -295,6 +296,7 @@ function Guest({ tree, pair, demo, fresh }: { tree: TreeView; pair: RankedPair; 
           우리 결과지 보기
         </LinkBtn>
       </Card>
+      <Matchmaker guests={tree.guests} me={pair.b} />
       <Ranking tree={tree} />
       <p className="mt-2 text-center">
         이제 내 차례예요.
