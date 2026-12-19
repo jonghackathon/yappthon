@@ -5,7 +5,17 @@ import { Button, Choice, Gap, Input, Label, Screen } from "@/components/ui";
 import type { JoinInput } from "@/shared/types";
 
 /** 2. 생일 입력 */
-export function BirthStep({ onDone }: { onDone: (value: Omit<JoinInput, "plan">) => void }) {
+export function BirthStep({
+  onDone,
+  busy = false,
+  error = "",
+}: {
+  onDone: (value: Omit<JoinInput, "plan">) => void;
+  /** 진단을 기다리는 중 */
+  busy?: boolean;
+  /** 진단에 실패했을 때 보여줄 문구 */
+  error?: string;
+}) {
   const [nickname, setNickname] = useState("");
   const [date, setDate] = useState("");
   const [knowTime, setKnowTime] = useState(false);
@@ -45,12 +55,18 @@ export function BirthStep({ onDone }: { onDone: (value: Omit<JoinInput, "plan">)
       </label>
       <p className="text-[13px] text-sub">생일은 궁합 계산에만 쓰고 다른 사람에게 보여주지 않아요.</p>
 
+      {error && (
+        <p role="alert" className="text-[13px] text-deep">
+          {error}
+        </p>
+      )}
+
       <Gap />
       <Button
-        disabled={!ready}
+        disabled={!ready || busy}
         onClick={() => onDone({ nickname: nickname.trim(), birth: { date, time: knowTime ? time : null } })}
       >
-        진단받기
+        {busy ? "진단하는 중이에요" : "진단받기"}
       </Button>
     </Screen>
   );
