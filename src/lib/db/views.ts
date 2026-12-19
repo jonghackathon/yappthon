@@ -149,7 +149,7 @@ export async function getReport(code: string, pairId: string): Promise<PairRepor
   };
 }
 
-const AI_TIMEOUT_MS = 10_000;
+const AI_TIMEOUT_MS = 20_000;
 
 /** 저장한 AI 결과지 글. 없으면 한 번 만들어 저장한다. 실패하면 null(규칙 결과지를 쓴다) */
 async function aiReportText(
