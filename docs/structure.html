@@ -80,7 +80,7 @@
 
   <div class="lead">
     <b>한 줄 요약.</b> 누구나 <b>내 트리</b>를 만들어 링크나 QR로 퍼뜨립니다. 들어온 사람이 생일을 넣으면
-    <b>트리 주인과의 궁합 점수</b>가 나오고, <b>점수 순위(TOP 3)</b>와 <b>왜 잘 맞는지 알려주는 결과지</b>를 볼 수 있습니다.
+    <b>트리 주인과의 궁합 점수</b>가 나오고, <b>걸린 사람 전원의 점수 순위</b>와 <b>왜 잘 맞는지 알려주는 결과지</b>를 볼 수 있습니다.
     점수와 사주 근거는 <b>코드가</b> 계산하고, 결과지 문장은 그 근거로 <b>AI가</b> 씁니다.
   </div>
 
@@ -129,7 +129,7 @@
   <div class="lane">
     <div class="lane-title"><span class="who" style="background:var(--gold)">랭킹</span> 다른 사람도 볼 수 있어요</div>
     <div class="steps">
-      <div class="step"><b>트리 안 TOP 3</b>주인과 궁합이 좋은 순서, <b>3위까지만</b>. 동점이면 먼저 걸린 사람이 위<span class="api">GET /api/trees/[code]</span></div>
+      <div class="step"><b>트리 안 전체 순위</b>걸린 사람 <b>전원</b>을 주인과 궁합이 좋은 순서로. 이름도 결과지도 누구나 볼 수 있어요. 동점이면 먼저 걸린 사람이 위<span class="api">GET /api/trees/[code]</span></div>
       <div class="step"><b>전체 명예의 전당</b>트리마다 1등 짝 하나씩 10위까지. <b>이름 없이</b> 커플 이름, 점수, 사물만. 누르면 그 트리와 결과지로<span class="api">GET /api/ranking</span></div>
     </div>
   </div>
@@ -179,7 +179,7 @@
       <ul>
         <li>짝마다 처음 볼 때 한 번 만들고 저장</li>
         <li>다음부터는 저장본을 씀</li>
-        <li><code>{A}</code>, <code>{B}</code>를 보는 사람에 맞게 이름이나 "익명의 눈"으로 바꿈</li>
+        <li>보여줄 때 <code>{A}</code>, <code>{B}</code>를 두 사람 이름으로 바꿈</li>
       </ul>
     </div>
   </div>
@@ -222,14 +222,14 @@
   <div class="scroll">
   <table>
     <tr><th></th><th>트리 주인</th><th>걸린 사람 본인</th><th>아직 안 걸린 방문자</th></tr>
-    <tr><td><b>트리 TOP 3</b></td><td class="ok">이름까지 보임</td><td class="mid">내 이름만 보임<br>나머지는 "익명의 눈"</td><td class="mid">모두 익명</td></tr>
+    <tr><td><b>트리 전체 순위</b></td><td class="ok">전원, 이름까지</td><td class="ok">전원, 이름까지</td><td class="ok">전원, 이름까지</td></tr>
     <tr><td><b>내 결과지</b></td><td class="ok">모든 짝</td><td class="ok">내 짝</td><td class="no">없음</td></tr>
-    <tr><td><b>남의 결과지</b></td><td class="ok">모든 짝</td><td class="mid">TOP 3만, 이름 가림</td><td class="mid">TOP 3만, 이름 가림</td></tr>
+    <tr><td><b>남의 결과지</b></td><td class="ok">모든 짝</td><td class="ok">모든 짝</td><td class="ok">모든 짝</td></tr>
     <tr><td><b>명예의 전당</b></td><td colspan="3">모두 같음: 커플 이름, 점수, 사물만. 이름 없음</td></tr>
     <tr><td><b>생일</b></td><td colspan="3" class="no">아무도 못 봄. 서버에도 저장하지 않음. AI에도 보내지 않음</td></tr>
   </table>
   </div>
-  <p class="sub">낮은 점수는 본인 것만 볼 수 있습니다. 주인인지 걸린 사람인지는 로그인 없이 <b>쿠키</b>로 알아봅니다(트리마다 따로).</p>
+  <p class="sub">트리는 모두 공개입니다. 단톡방 방은 지금처럼 3위까지만 보이고, 낮은 점수는 본인만 봅니다. 주인인지 걸린 사람인지는 로그인 없이 <b>쿠키</b>로 알아봅니다(트리마다 따로).</p>
 
   <!-- 5 -->
   <h2 id="api">5. API 목록</h2>
@@ -238,7 +238,7 @@
     <tr><th>주소</th><th>하는 일</th><th>보내는 값 → 받는 값</th><th>상태</th></tr>
     <tr><td><code>POST /api/saju</code></td><td>진단서</td><td><code>BirthInput</code> → <code>SajuResult</code></td><td class="ok">완료</td></tr>
     <tr><td><code>POST /api/trees</code></td><td>내 트리 만들기</td><td><code>JoinInput</code> → <code>{ code }</code></td><td class="ok">완료</td></tr>
-    <tr><td><code>GET /api/trees/[code]</code></td><td>트리 보기, TOP 3</td><td>→ <code>TreeView</code></td><td class="ok">완료</td></tr>
+    <tr><td><code>GET /api/trees/[code]</code></td><td>트리 보기, 전체 순위</td><td>→ <code>TreeView</code></td><td class="ok">완료</td></tr>
     <tr><td><code>POST /api/trees/[code]/members</code></td><td>트리에 걸리기</td><td><code>JoinInput</code> → <code>{ memberId, pair }</code></td><td class="ok">완료</td></tr>
     <tr><td><code>GET /api/reports/[code]/[pairId]</code></td><td>결과지</td><td>→ <code>PairReport</code></td><td class="mid">완료, AI 회사만 정하면 됨</td></tr>
     <tr><td><code>GET /api/ranking</code></td><td>명예의 전당</td><td>→ <code>FameEntry[]</code></td><td class="ok">완료</td></tr>
@@ -273,7 +273,6 @@
     <li><span class="badge" style="background:var(--purple)">결정</span><b>결과지 AI는 어디 걸 쓸까요?</b> 키를 누가 만들고, Vercel에 넣을지 정해야 해요.</li>
     <li><span class="badge" style="background:var(--purple)">결정</span><b>첫 화면의 주인공은 트리인가요, 단톡방인가요?</b> <code>/start</code> 마지막 버튼을 "내 트리 만들기" 하나로 할지, "단톡방 순위"도 같이 둘지.</li>
     <li><span class="badge" style="background:var(--purple)">결정</span><b>명예의 전당을 10위까지 보여도 될까요?</b> 원래 규칙은 "순위는 3위까지". 이름 없이 높은 점수만 모으니 10위로 했어요.</li>
-    <li><span class="badge" style="background:var(--purple)">결정</span><b>남의 결과지를 어디까지 열까요?</b> 지금은 3위 안과 명예의 전당만, 이름은 가림.</li>
     <li><span class="badge" style="background:var(--purple)">결정</span><b>트리 주인이 다른 폰에서 들어오면?</b> 지금은 쿠키라 처음 만든 폰에서만 주인이에요. 시간이 남으면 "관리 링크"를 따로 줄 수 있어요.</li>
     <li><span class="badge" style="background:var(--purple)">나중에</span>몰래 걸기, 이브 자정 공개(와이어프레임 10~12, 16번)는 이번엔 빼도 될까요?</li>
     <li><span class="badge" style="background:var(--purple)">공유</span>담당 파일 검사를 없앴어요. 같은 파일을 둘이 크게 고치기 전에 채팅에 한 줄 알려주세요.</li>
