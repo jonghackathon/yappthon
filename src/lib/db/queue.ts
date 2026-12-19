@@ -128,7 +128,7 @@ export async function joinTree(code: string, input: TreeJoinInput): Promise<Tree
     throw new ApiError(409, "이미 누가 고른 자리예요. 다른 번호를 골라주세요.");
   }
 
-  const match = matchPair(sajuOf(owner), saju);
+  const match = matchPair(sajuOf(owner), saju, [owner.day_pillar, dayPillar]);
   const tokenHash = await issueToken(code);
   const { data, error } = await db()
     .from("tree_queue")
@@ -188,7 +188,10 @@ export async function joinTreeWithSaju(
     throw new ApiError(409, "이미 누가 고른 자리예요. 다른 번호를 골라주세요.");
   }
 
-  const match = matchPair(sajuOf(owner), { element: profile.element, counts: profile.counts });
+  const match = matchPair(sajuOf(owner), { element: profile.element, counts: profile.counts }, [
+    owner.day_pillar,
+    profile.dayPillar,
+  ]);
   const tokenHash = await issueToken(code);
   const { data, error } = await db()
     .from("tree_queue")

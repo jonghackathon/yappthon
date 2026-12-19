@@ -1,3 +1,4 @@
+import { calculatePillars } from "@/lib/manse";
 import { calculateSaju } from "@/lib/saju";
 
 const BAD_INPUT = "생년월일이나 태어난 시간을 다시 확인해 주세요.";
@@ -12,7 +13,9 @@ export async function POST(request: Request) {
   }
 
   try {
-    return Response.json(calculateSaju({ date, time }));
+    const saju = calculateSaju({ date, time });
+    const dayPillar = calculatePillars(date, time).day;
+    return Response.json({ ...saju, dayPillar });
   } catch (error) {
     if (error instanceof RangeError) return Response.json({ error: BAD_INPUT }, { status: 400 });
     throw error;

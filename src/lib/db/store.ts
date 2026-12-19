@@ -152,7 +152,7 @@ export async function addMember(room: RoomRow, input: JoinInput): Promise<Member
     room.kind === "tree" ? members.filter((m) => m.id === room.owner_id) : members;
   if (partners.length) {
     const rows = partners.map((p) => {
-      const match = matchPair(sajuOf(p), saju);
+      const match = matchPair(sajuOf(p), saju, [p.day_pillar, dayPillar]);
       return {
         room_id: room.id,
         kind: room.kind,

@@ -329,7 +329,7 @@ export async function mirrorOwnerToMyTree(targetTreeCode: string): Promise<boole
       .single();
     if (insErr) return false;
 
-    const match = matchPair(sajuOf(myOwner), sajuOf(targetOwner));
+    const match = matchPair(sajuOf(myOwner), sajuOf(targetOwner), [myOwner.day_pillar, targetOwner.day_pillar]);
     await db().from("pairs").insert({
       room_id: myRoom.id,
       kind: "tree",
@@ -407,7 +407,7 @@ export async function getMatchOverview(): Promise<MatchOverview> {
   const candidates: MatchCandidate[] = others
     .filter((u) => u.matching_open && !touched.has(u.id))
     .map((u) => {
-      const m = matchPair(mySaju, userSaju(u));
+      const m = matchPair(mySaju, userSaju(u), [me.day_pillar, u.day_pillar]);
       return {
         userId: u.id,
         nickname: u.nickname,
@@ -467,7 +467,7 @@ export async function requestMatch(targetUserId: unknown): Promise<{ status: "pe
     .maybeSingle();
   if (mine) return { status: mine.status === "accepted" ? "accepted" : "pending" };
 
-  const m = matchPair(userSaju(me), userSaju(target));
+  const m = matchPair(userSaju(me), userSaju(target), [me.day_pillar, target.day_pillar]);
   const { error } = await db().from("match_requests").insert({
     from_user_id: me.id,
     to_user_id: target.id,
