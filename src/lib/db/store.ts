@@ -66,9 +66,8 @@ export async function viewerHash(code: string): Promise<string | null> {
   return token ? hash(token) : null;
 }
 
-/** 본인 확인 토큰을 새로 만들어 쿠키로 굽고, 저장할 sha256을 돌려준다. */
-export async function issueToken(code: string): Promise<string> {
-  const token = randomBytes(24).toString("base64url");
+/** 본인 확인 토큰을 쿠키로 굽고, 저장할 sha256을 돌려준다. 토큰을 주지 않으면 새로 만든다. */
+export async function issueToken(code: string, token = randomBytes(24).toString("base64url")): Promise<string> {
   (await cookies()).set(cookieName(code), token, {
     httpOnly: true,
     sameSite: "lax",
