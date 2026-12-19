@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Button, Checkbox, Choice, ChoiceGroup, Gap, Hint, Input, Label, Screen, Title } from "@/components/ui";
+import { Button, Choice, ChoiceGroup, Gap, Hint, Input, Label, Screen, Title } from "@/components/ui";
 import type { JoinInput } from "@/shared/types";
 import { WheelSheet, type WheelColumn } from "./WheelSheet";
 
@@ -10,7 +10,7 @@ type TimeDraft = { ampm: string; hour: string; minute: string };
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-const YEARS = Array.from({ length: 2007 - 1950 + 1 }, (_, i) => {
+const YEARS = Array.from({ length: 2025 - 1950 + 1 }, (_, i) => {
   const y = String(1950 + i);
   return { value: y, label: `${y}년` };
 });
@@ -85,7 +85,6 @@ export function BirthStep({
   const [date, setDate] = useState("");
   const [knowTime, setKnowTime] = useState(false);
   const [time, setTime] = useState("");
-  const [adult, setAdult] = useState(false);
 
   const [picker, setPicker] = useState<"date" | "time" | null>(null);
   const [dateDraft, setDateDraft] = useState<DateDraft>(() => toDateDraft(""));
@@ -129,7 +128,7 @@ export function BirthStep({
     setDateDraft({ ...next, day: clampedDay });
   };
 
-  const ready = nickname.trim() && date && adult && (!knowTime || time);
+  const ready = nickname.trim() && date && (!knowTime || time);
 
   return (
     <Screen tone="cream">
@@ -181,9 +180,6 @@ export function BirthStep({
         </button>
       )}
 
-      <Checkbox checked={adult} onChange={(e) => setAdult(e.target.checked)}>
-        만 19세 이상이에요
-      </Checkbox>
       <Hint>생일은 궁합 계산에만 쓰고 다른 사람에게 보여주지 않아요.</Hint>
 
       {error && <Hint error>{error}</Hint>}
