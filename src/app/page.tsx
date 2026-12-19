@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Button, Gap, LinkButton, Screen, SnowCap } from "@/components/ui";
+import { Button, Gap, Screen, SnowCap } from "@/components/ui";
 
 const LEAVE_MS = 850;
 
@@ -58,9 +58,6 @@ export default function Home() {
         <SnowCap />
         나는 왜 솔로일까?
       </Button>
-      <LinkButton href="/start?tree=new" variant="white">
-        내 트리 만들기
-      </LinkButton>
       <p className="text-center text-[13px] text-sub">1분이면 돼요 · 로그인 없음</p>
     </Screen>
   );
