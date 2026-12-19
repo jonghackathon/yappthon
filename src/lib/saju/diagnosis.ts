@@ -68,10 +68,39 @@ const SPOUSE_PALACE: Record<string, string> = {
   해: "속이 깊고 내 이야기를 잘 들어주는 포근한 사람과 잘 맞아요.",
 };
 
+export const STEM_HANJA: Record<string, string> = {
+  갑: "甲", 을: "乙", 병: "丙", 정: "丁", 무: "戊",
+  기: "己", 경: "庚", 신: "辛", 임: "壬", 계: "癸",
+};
+
+export const BRANCH_HANJA: Record<string, string> = {
+  자: "子", 축: "丑", 인: "寅", 묘: "卯", 진: "辰", 사: "巳",
+  오: "午", 미: "未", 신: "申", 유: "酉", 술: "戌", 해: "亥",
+};
+
+export const CHAR_ELEMENT: Record<string, Element> = {
+  갑: "tree", 을: "tree", 병: "fire", 정: "fire", 무: "cookie",
+  기: "cookie", 경: "bell", 신: "bell", 임: "snow", 계: "snow",
+  인: "tree", 묘: "tree", 사: "fire", 오: "fire",
+  진: "cookie", 술: "cookie", 축: "cookie", 미: "cookie",
+  신지: "bell", 유: "bell", 해: "snow", 자: "snow",
+};
+
+export function branchElement(ch: string): Element {
+  if (ch === "신") return "bell";
+  return CHAR_ELEMENT[ch] ?? "cookie";
+}
+
 export type PremiumDiagnosis = {
   stemTitle: string;
   stemDesc: string;
   spouseDesc: string;
+  strengthTitle: string;
+  strengthDesc: string;
+  charmTitle: string;
+  charmDesc: string;
+  flirtStyle: string;
+  conflictStyle: string;
   loveTip: string;
 };
 
@@ -93,7 +122,7 @@ export type Diagnosis = {
  * 같은 사물이어도 가장 많은 기운과 없는 기운에 따라 풀이가 달라진다.
  * 문장은 목·화·토·금·수로 쓴다. 사물 이름은 캐릭터를 부를 때만 쓴다.
  */
-export function diagnose({ element, counts, dayPillar }: SajuResult): Diagnosis {
+export function diagnose({ element, counts, dayPillar, pillars }: SajuResult): Diagnosis {
   // 개수가 같으면 내 기운을 먼저 친다.
   const top = ELEMENTS.reduce((best, e) => (counts[e] > counts[best] ? e : best), element);
   const total = ELEMENTS.reduce((sum, e) => sum + counts[e], 0);
@@ -137,13 +166,70 @@ export function diagnose({ element, counts, dayPillar }: SajuResult): Diagnosis 
   };
   const chosenStem = stem ?? fallbackStem[element];
   const loveTip = missing.length
-    ? `올겨울에는 부족한 ${ohaeng(missing[0].element)} 기운을 채워줄 사람에게 먼저 가벼운 안부를 건네보세요.`
-    : `기운이 고른 편이라 내가 먼저 마음을 조금만 보여주면 인연이 빠르게 이어져요.`;
+    ? `올겨울에는 부족한 ${ohaeng(missing[0].element)} 기운을 채워줄 사람에게 먼저 가벼운 안부를 건네보세요. 예상보다 훨씬 빠르게 대화가 풀려요.`
+    : `다섯 기운이 고른 편이라 내가 먼저 마음을 조금만 보여주면 인연이 자연스럽게 이어져요. 올겨울엔 먼저 약속을 잡아보는 쪽이 훨씬 유리해요.`;
+
+  // 신강 / 신약 판정 (내 오행 + 나를 돕는 인성 오행 비율)
+  const support = counts[element] + counts[prev];
+  const ratio = total > 0 ? support / total : 0.5;
+  const strengthTitle =
+    ratio >= 0.55 ? "주도력이 강한 신강(身强) 사주" : ratio <= 0.35 ? "유연하고 섬세한 신약(身弱) 사주" : "균형 잡힌 중화(中和) 사주";
+  const strengthDesc =
+    ratio >= 0.55
+      ? "자기 주관과 에너지가 뚜렷해서 연애에서도 중심을 잘 잡아요. 다만 상대 페이스를 조금만 기다려 주면 관계가 훨씬 부드러워져요."
+      : ratio <= 0.35
+        ? "주변 분위기와 상대 감정에 민감하게 공감하는 타입이에요. 나를 든든하게 지지해 주는 사람을 만나면 매력이 두 배로 살아나요."
+        : "상황에 따라 리드할 수도, 맞춰줄 수도 있는 밸런스형이에요. 어떤 성향의 상대를 만나도 빠르게 리듬을 맞추는 편이에요.";
+
+  // 4기둥 지지 기반 매력 기운 (도화: 자오묘유 / 역마: 인신사해 / 화개: 진술축미)
+  const branches = [pillars?.year?.[1], pillars?.month?.[1], pillars?.day?.[1] ?? dayPillar?.[1], pillars?.hour?.[1]].filter(
+    (b): b is string => Boolean(b),
+  );
+  const dohwa = branches.filter((b) => "자오묘유".includes(b)).length;
+  const yeokma = branches.filter((b) => "인신사해".includes(b)).length;
+  const hwagae = branches.filter((b) => "진술축미".includes(b)).length;
+  const [charmTitle, charmDesc] =
+    dohwa >= yeokma && dohwa >= hwagae && dohwa > 0
+      ? [
+          `사람을 끄는 도화(桃花) 매력 (${dohwa}개)`,
+          "가만히 있어도 시선이 가는 자연스러운 매력 기운이 있어요. 첫인상에서 호감을 얻기 쉬워, 가벼운 아이컨택과 웃음만으로도 분위기가 확 열려요.",
+        ]
+      : yeokma >= hwagae && yeokma > 0
+        ? [
+            `설렘을 몰고 오는 역마(驛馬) 에너지 (${yeokma}개)`,
+            "활동적이고 새로운 곳을 함께 탐험할 때 가장 빛나는 타입이에요. 정적인 카페보다 산책·전시·여행처럼 같이 움직이는 데이트에서 호감도가 급상승해요.",
+          ]
+        : [
+            `깊이 스며드는 화개(華蓋) 감성 (${hwagae || 1}개)`,
+            "겉으로 떠들썩하기보다 깊은 대화와 취향을 나눌 때 진가가 드러나요. 영화·음악·생각을 길게 나눌수록 상대가 헤어 나오기 힘든 매력을 느껴요.",
+          ];
+
+  const FLIRT_BY_EL: Record<Element, string> = {
+    tree: "썸 탈 때는 머릿속으로 시뮬레이션을 엄청 돌리느라 답장이 살짝 늦어질 수 있어요. 고민을 반만 줄이고 솔직한 호기심을 던지면 상대가 바로 반응해요.",
+    fire: "호감이 생기면 눈빛과 말투에서 숨김없이 티가 나요. 초반 텐션이 높은 만큼, 상대가 숨 고를 여유만 살짝 주면 금방 연인으로 발전해요.",
+    cookie: "티 안 나게 은근히 챙겨주면서 스며드는 스타일이에요. 가끔은 '너라서 챙긴 거야'라는 확실한 한마디를 얹어주면 썸이 확 진전돼요.",
+    bell: "호불호가 분명해서 관심 없는 사람에겐 철벽이지만, 내 사람에겐 의외로 다정해요. 장난스러운 칭찬을 섞어주면 벽이 단번에 허물어져요.",
+    snow: "상대 마음을 다 눈치채면서도 먼저 다가가는 걸 망설이는 편이에요. 작은 리액션이나 이모티콘 하나로 신호만 줘도 상대가 용기를 내요.",
+  };
+
+  const CONFLICT_BY_EL: Record<Element, string> = {
+    tree: "서운하면 혼자 정리하고 마음을 닫아버리기 쉬워요. 결론부터 내리기 전에 '나 이런 부분이 살짝 서운했어'라고 먼저 꺼내면 금방 풀려요.",
+    fire: "감정이 올라올 때 말이 조금 빨라질 수 있어요. 10분만 숨을 고른 뒤 따뜻한 말투로 다시 얘기하면 뒤끝 없이 가장 빨리 화해하는 타입이에요.",
+    cookie: "참고 참다가 한 번에 터지는 패턴이 있어요. 작은 불편함도 그때그때 가볍게 말로 푸는 습관이 오래가는 연애의 핵심이에요.",
+    bell: "논리적으로 옳고 그름을 따지다가 분위기가 차가워질 수 있어요. 해결책보다 '속상했겠다'는 공감 한마디가 최고의 화해 치트키예요.",
+    snow: "말을 아끼고 거리를 두면서 상대가 알아주길 기다리기 쉬워요. 침묵 대신 짧은 문장 하나로 솔직한 기분을 전하면 오해가 눈 녹듯 사라져요.",
+  };
 
   const premium: PremiumDiagnosis = {
     stemTitle: chosenStem.title,
     stemDesc: chosenStem.desc,
     spouseDesc: spouse ?? `서로의 리듬을 존중해 주는 ${ohaeng(next)} 기운의 사람과 만날 때 연애 운이 크게 열려요.`,
+    strengthTitle,
+    strengthDesc,
+    charmTitle,
+    charmDesc,
+    flirtStyle: FLIRT_BY_EL[element],
+    conflictStyle: CONFLICT_BY_EL[element],
     loveTip,
   };
 
