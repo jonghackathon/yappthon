@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 
 const tones = {
   white: "bg-white text-ink",
@@ -19,6 +19,11 @@ export function Screen({ tone = "white", children }: { tone?: Tone; children: Re
       </main>
     </div>
   );
+}
+
+/** 화면 제목 */
+export function Title({ className = "", ...props }: ComponentProps<"h1">) {
+  return <h1 className={`text-title ${className}`} {...props} />;
 }
 
 /** 남는 공간을 채워 버튼을 아래로 민다. */
