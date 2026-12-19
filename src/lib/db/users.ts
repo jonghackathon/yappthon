@@ -1,5 +1,5 @@
 import "server-only";
-import { randomBytes, randomInt, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHmac, randomBytes, randomInt, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { calculatePillars } from "@/lib/manse";
 import { matchPair } from "@/lib/match";
@@ -83,9 +83,24 @@ function userSaju(row: UserRow): SajuResult {
   return { element: row.element, counts: row.counts };
 }
 
+// ponytail: session_hash 한 칸에 기기별 해시를 공백으로 이어 담는다(최근 5대). 회원이 늘면 user_sessions 표로 옮긴다.
+const MAX_SESSIONS = 5;
+
+async function sessionHashes(userId: string): Promise<string[]> {
+  const { data, error } = await db().from("users").select("session_hash").eq("id", userId).maybeSingle();
+  if (error) throw dbError(error);
+  return ((data?.session_hash as string | null) ?? "").split(" ").filter(Boolean);
+}
+
+/** 회원 트리의 주인 토큰. 어느 기기에서 로그인해도 같아서, 다른 기기로 로그인해도 먼저 쓰던 기기가 주인으로 남는다. */
+function ownerToken(loginId: string, code: string): string {
+  return createHmac("sha256", process.env.SUPABASE_SECRET_KEY ?? "").update(`owner:${loginId}:${code}`).digest("base64url");
+}
+
 async function issueSession(userId: string): Promise<void> {
   const token = randomBytes(24).toString("base64url");
-  const sessionHash = hash(token);
+  // 다른 기기의 로그인을 지우지 않고 이 기기를 더한다.
+  const sessionHash = [...(await sessionHashes(userId)), hash(token)].slice(-MAX_SESSIONS).join(" ");
   const { error } = await db().from("users").update({ session_hash: sessionHash }).eq("id", userId);
   if (error) throw dbError(error);
   (await cookies()).set(USER_COOKIE, token, {
@@ -104,7 +119,7 @@ export async function getCurrentUserRow(): Promise<UserRow | null> {
   const { data, error } = await db()
     .from("users")
     .select(USER_COLUMNS)
-    .eq("session_hash", hash(token))
+    .like("session_hash", `%${hash(token)}%`)
     .maybeSingle();
   if (error) throw dbError(error);
   return (data as UserRow | null) ?? null;
@@ -123,6 +138,7 @@ async function requireUser(): Promise<UserRow> {
 
 /** 회원용 내 트리를 새로 만들고 주인 쿠키를 굽는다. */
 async function createUserTree(
+  loginId: string,
   nickname: string,
   saju: SajuResult,
   dayPillar: string,
@@ -137,7 +153,7 @@ async function createUserTree(
     if (error?.code === "23505") continue;
     if (error) throw dbError(error);
 
-    const tokenHash = await issueToken(code);
+    const tokenHash = await issueToken(code, ownerToken(loginId, code));
     const { data: owner, error: ownerErr } = await db()
       .from("members")
       .insert({
@@ -160,12 +176,12 @@ async function createUserTree(
 }
 
 /** 다른 기기에서 로그인했을 때도 내 트리 주인으로 인식되도록 주인 쿠키를 동기화한다. */
-async function syncOwnerCookie(treeCode: string | null): Promise<void> {
+async function syncOwnerCookie(loginId: string, treeCode: string | null): Promise<void> {
   if (!treeCode) return;
   try {
     const room = await findRoom(treeCode, "tree");
     if (!room.owner_id) return;
-    const tokenHash = await issueToken(treeCode);
+    const tokenHash = await issueToken(treeCode, ownerToken(loginId, treeCode));
     await db().from("members").update({ token_hash: tokenHash }).eq("id", room.owner_id);
   } catch {
     // 트리가 없으면 무시
@@ -204,7 +220,7 @@ export async function signupUser(body: Record<string, unknown>): Promise<UserPro
   const { data: existing } = await db().from("users").select("id").eq("login_id", loginId).maybeSingle();
   if (existing) throw new ApiError(409, "이미 쓰고 있는 닉네임이에요.");
 
-  const treeCode = await createUserTree(nickname, saju, dayPillar);
+  const treeCode = await createUserTree(loginId, nickname, saju, dayPillar);
   const { data, error } = await db()
     .from("users")
     .insert({
@@ -220,8 +236,12 @@ export async function signupUser(body: Record<string, unknown>): Promise<UserPro
     })
     .select(USER_COLUMNS)
     .single();
-  if (error?.code === "23505") throw new ApiError(409, "이미 쓰고 있는 닉네임이에요.");
-  if (error) throw dbError(error);
+  if (error) {
+    // 같은 닉네임으로 동시에 가입해 진 쪽이면, 방금 만든 트리가 주인 없이 남지 않게 지운다.
+    await db().from("rooms").delete().eq("code", treeCode);
+    if (error.code === "23505") throw new ApiError(409, "이미 쓰고 있는 닉네임이에요.");
+    throw dbError(error);
+  }
 
   const row = data as UserRow;
   await Promise.all([issueSession(row.id), linkTree(row.id, treeCode, "owner")]);
@@ -247,14 +267,17 @@ export async function loginUser(body: Record<string, unknown>): Promise<UserProf
   }
 
   await issueSession(row.id);
-  await syncOwnerCookie(row.tree_code);
+  await syncOwnerCookie(row.login_id, row.tree_code);
   return toProfile(row);
 }
 
 export async function logoutUser(): Promise<{ ok: true }> {
+  const token = (await cookies()).get(USER_COOKIE)?.value;
   const row = await getCurrentUserRow();
-  if (row) {
-    await db().from("users").update({ session_hash: null }).eq("id", row.id);
+  if (row && token) {
+    // 이 기기만 로그아웃한다. 다른 기기의 로그인은 남긴다.
+    const rest = (await sessionHashes(row.id)).filter((h) => h !== hash(token));
+    await db().from("users").update({ session_hash: rest.join(" ") || null }).eq("id", row.id);
   }
   (await cookies()).delete(USER_COOKIE);
   return { ok: true };
