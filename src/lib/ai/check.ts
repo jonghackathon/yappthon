@@ -13,6 +13,8 @@ const short = (v: unknown, max: number): v is string =>
 
 /** 앞뒤에 설명이나 코드 블록 표시가 붙어도 첫 {부터 마지막 }까지를 읽는다. */
 function readObject(raw: string): Record<string, unknown> | null {
+  // 계획에 적힌 말로 AI가 링크를 쓰게 만들 수 있다. 링크가 보이면 통째로 버린다.
+  if (/https?:|www\./i.test(raw)) return null;
   try {
     const value: unknown = JSON.parse(raw.slice(raw.indexOf("{"), raw.lastIndexOf("}") + 1));
     return value && typeof value === "object" ? (value as Record<string, unknown>) : null;

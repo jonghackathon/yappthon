@@ -1,7 +1,7 @@
 import "server-only";
 
 // AI를 부르는 곳은 여기 하나다. Vercel AI Gateway의 Chat Completions를 fetch로 부른다.
-// 환경 변수 AI_GATEWAY_API_KEY(Vercel 배포에서는 VERCEL_OIDC_TOKEN)와 AI_GATEWAY_MODEL이 있어야 켜진다.
+// 환경 변수 AI_GATEWAY_API_KEY와 AI_GATEWAY_MODEL이 둘 다 있어야 켜진다. 없으면 준비된 문장이 나간다.
 // 모델 이름은 https://ai-gateway.vercel.sh/v1/models 에 있는 "회사/모델" 문자열이다.
 
 const ENDPOINT = "https://ai-gateway.vercel.sh/v1/chat/completions";
@@ -11,7 +11,7 @@ const ENDPOINT = "https://ai-gateway.vercel.sh/v1/chat/completions";
  * 던지지 않고, 보낸 글과 받은 글을 로그에 남기지 않는다.
  */
 export async function askModel(system: string, user: string, signal: AbortSignal): Promise<string | null> {
-  const key = process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN;
+  const key = process.env.AI_GATEWAY_API_KEY;
   const model = process.env.AI_GATEWAY_MODEL;
   if (!key || !model) return null;
 

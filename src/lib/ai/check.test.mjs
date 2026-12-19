@@ -43,6 +43,8 @@ const bad = [
   json({ ...good, santaComment: 3 }),
   "null",
   "",
+  json({ ...good, santaComment: "여기로 와요 https://x.example" }),
+  json({ ...good, santaComment: "WWW.x.example 구경해요" }),
 ];
 for (const raw of bad) assert.equal(parseDate(raw, plans), null, raw);
 

@@ -43,7 +43,10 @@ function userMessage({ pair, plans }: TopPair, ask: string): string {
   return `<data>\n${JSON.stringify(data)}\n</data>\n${ask}`;
 }
 
-/** 이 짝으로 저장해 둔 글이 있으면 그것을, 없으면 AI에게 받아 저장한다. 쓸 글이 없으면 null */
+/**
+ * 이 짝으로 저장해 둔 글이 있으면 그것을, 없으면 AI에게 받아 저장한다. 쓸 글이 없으면 null
+ * ponytail: 여러 명이 동시에 처음 열면 각자 AI를 부르고 마지막 저장이 남는다. 문제가 되면 먼저 저장한 쪽만 남기게 바꾼다.
+ */
 async function aiText<T>(
   code: string,
   kind: "date" | "mission",
@@ -53,8 +56,10 @@ async function aiText<T>(
   parse: (raw: string) => T | null,
 ): Promise<T | null> {
   try {
+    // 저장된 글도 같은 검사를 거친다. 모양이 틀리면 새로 만든다.
     const saved = await loadAiResult<T>(code, kind, top.pair.pairId);
-    if (saved) return saved;
+    const kept = saved ? parse(JSON.stringify(saved)) : null;
+    if (kept) return kept;
     // 둘 다 계획을 적지 않았으면 AI가 쓸 재료가 없다.
     if (!top.plans.a && !top.plans.b) return null;
     if (!(await canCallAi(code))) return null;
