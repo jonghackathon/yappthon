@@ -1,0 +1,50 @@
+import { Button, Card, ELEMENTS, ELEMENT_ORDER, ElementIcon, Gap, Screen } from "@/components/ui";
+import type { Element, SajuResult } from "@/shared/types";
+
+// 사물마다 놀리되 장점으로 끝내는 진단 문구
+const DIAGNOSIS: Record<Element, { why: string; good: string }> = {
+  tree: { why: "늘 그 자리에 있어서, 먼저 다가가는 법을 잊었어요.", good: "한번 정하면 오래 곁에 있어요" },
+  fire: { why: "너무 뜨거워서 다가오던 사람이 한 발 물러나요.", good: "같이 있으면 겨울이 안 추워요" },
+  cookie: { why: "다정한데 누구에게나 다정해서 오해를 못 받아요.", good: "곁에 있으면 기분이 달달해져요" },
+  bell: { why: "말이 많아서 상대가 끼어들 틈이 없어요.", good: "조용한 날도 즐겁게 만들어요" },
+  snow: { why: "조용히 스며들지만, 좋아해도 티를 안 내요.", good: "한번 쌓이면 쉽게 녹지 않아요" },
+};
+
+/** 3. 솔로 사유 진단서 */
+export function DiagnosisStep({ nickname, saju, onNext }: { nickname: string; saju: SajuResult; onNext: () => void }) {
+  const text = DIAGNOSIS[saju.element];
+  return (
+    <Screen tone="pink">
+      <Card className="relative pb-5">
+        <div className="flex flex-col items-center gap-2 text-center">
+          <b className="text-[13px] text-deep">솔로 사유 진단서</b>
+          <ElementIcon element={saju.element} size={96} />
+          <h1 className="text-[23px]">
+            {nickname}님은 {ELEMENTS[saju.element].name} 같은 사람
+          </h1>
+        </div>
+        <p className="my-2.5">{text.why}</p>
+        <p className="pr-16 text-[13px] text-sub">장점: {text.good}</p>
+        <div className="absolute right-3 bottom-2.5 grid size-[62px] -rotate-[14deg] place-items-center rounded-full border-[3px] border-red text-center font-jua text-[15px] leading-tight text-red">
+          산타
+          <br />
+          인증
+        </div>
+      </Card>
+
+      <div className="flex justify-between text-center text-[13px]">
+        {ELEMENT_ORDER.map((el) => (
+          <div key={el} className={`grid justify-items-center gap-0.5 ${saju.counts[el] ? "" : "opacity-30"}`}>
+            <ElementIcon element={el} size={36} />
+            {ELEMENTS[el].name}
+            <b>{saju.counts[el]}</b>
+          </div>
+        ))}
+      </div>
+      <p className="text-center text-[13px] text-sub">숫자는 사주에 들어 있는 기운의 개수예요</p>
+
+      <Gap />
+      <Button onClick={onNext}>내 트리 만들기</Button>
+    </Screen>
+  );
+}
