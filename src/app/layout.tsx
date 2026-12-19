@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { Snow } from "@/components/ui/Snow";
 
 export const metadata: Metadata = {
   title: "산타의 중매",
@@ -21,7 +22,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap"
         />
       </head>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        <Snow />
+        {children}
+      </body>
     </html>
   );
 }
