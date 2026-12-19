@@ -1,5 +1,6 @@
 import { Button, Card, ELEMENTS, ElementIcon, Gap, Screen } from "@/components/ui";
 import type { Expression } from "@/components/ui/ElementIcon";
+import { diagnose } from "@/lib/saju/diagnosis";
 import type { Element, SajuResult } from "@/shared/types";
 import { OHAENG, OhaengWheel } from "./OhaengWheel";
 
@@ -16,12 +17,9 @@ const DIAGNOSIS: Record<Element, { why: string; good: string; face: Expression }
 /** 3. 솔로 사유 진단서 */
 export function DiagnosisStep({ nickname, saju, onNext }: { nickname: string; saju: SajuResult; onNext: () => void }) {
   const text = DIAGNOSIS[saju.element];
+  const more = diagnose(saju);
   const order = Object.keys(OHAENG) as Element[];
   const total = order.reduce((sum, el) => sum + saju.counts[el], 0);
-  const most = Math.max(...order.map((el) => saju.counts[el]));
-  const strong = order.filter((el) => saju.counts[el] === most);
-  const missing = order.filter((el) => saju.counts[el] === 0);
-  const names = (els: Element[]) => els.map((el) => `${OHAENG[el].ko}(${OHAENG[el].hanja})`).join(" · ");
   const me = OHAENG[saju.element];
 
   return (
@@ -41,7 +39,7 @@ export function DiagnosisStep({ nickname, saju, onNext }: { nickname: string; sa
           </span>
         </div>
         {/* 오른쪽 아래 도장이 가리지 않게 비워 둔다 */}
-        <p className="my-2.5 pr-16">{text.why}</p>
+        <p className="my-2.5 pr-16">{text.why} {more.why}</p>
         <p className="pr-16 text-[13px] text-sub">장점: {text.good}</p>
         <div className="absolute right-3 bottom-2.5 grid size-[62px] -rotate-[14deg] place-items-center rounded-full border-[3px] border-red bg-white/90 text-center font-jua text-[15px] leading-tight text-red shadow-xs">
           산타
@@ -50,6 +48,7 @@ export function DiagnosisStep({ nickname, saju, onNext }: { nickname: string; sa
         </div>
       </Card>
 
+      {/* 기운 개수는 오행 상생 원으로 보여준다 (종태) */}
       <div>
         <p className="text-center text-[13px] font-bold">내 사주의 오행</p>
         <OhaengWheel counts={saju.counts} me={saju.element} />
@@ -58,24 +57,25 @@ export function DiagnosisStep({ nickname, saju, onNext }: { nickname: string; sa
         </p>
       </div>
 
-      <div className="grid gap-1.5 text-[13px]">
-        <p className="rounded-[14px] bg-white px-3 py-2">
-          <b>가장 많은 기운</b> {names(strong)} {most}개
-        </p>
-        <p className="rounded-[14px] bg-white px-3 py-2">
-          {missing.length ? (
-            <>
-              <b>없는 기운</b> {names(missing)}
-              <br />
-              <span className="text-sub">이 기운을 가진 사람이 내 빈자리를 채워줘요</span>
-            </>
+      {/* 기운 개수에 따라 달라지는 풀이 (재원) */}
+      <Card className="grid gap-2.5 text-[13px]">
+        <div>
+          <b>기운 풀이</b>
+          <p>{more.shape}</p>
+        </div>
+        <div>
+          <b>없는 기운</b>
+          {more.missing.length ? (
+            more.missing.map((m) => <p key={m.element}>{m.text}</p>)
           ) : (
-            <>
-              <b>없는 기운</b> 없어요. 다섯 기운이 다 있어요
-            </>
+            <p>다섯 기운이 다 있어요. 크게 모자란 데가 없어요.</p>
           )}
-        </p>
-      </div>
+        </div>
+        <div>
+          <b>잘 맞는 사람</b>
+          <p>{more.match}</p>
+        </div>
+      </Card>
 
       <Gap />
       <Button onClick={onNext}>내 트리 만들기</Button>
