@@ -2,7 +2,7 @@
 
 export type Element = "tree" | "fire" | "cookie" | "bell" | "snow";
 
-/** A가 만드는 사주 결과. 생일은 들어 있지 않다. */
+/** C가 만드는 사주 결과. 생일은 들어 있지 않다. */
 export type SajuResult = {
   /** 내 사물 (일간의 오행) */
   element: Element;
@@ -32,7 +32,7 @@ export type Member = {
   element: Element;
 };
 
-/** B가 계산하는 두 사람의 궁합 */
+/** C가 계산하는 두 사람의 궁합 */
 export type MatchResult = {
   /** 0~100. 순서를 바꿔도, 다시 계산해도 같은 점수 */
   score: number;
@@ -43,14 +43,16 @@ export type MatchResult = {
 
 export type RankedPair = MatchResult & { a: Member; b: Member };
 
-/** GET /api/rooms/[code] 응답 */
+/** D의 GET /api/rooms/[code] 응답 */
 export type RoomView = {
   code: string;
   name: string;
   members: Member[];
+  /** 보고 있는 사람이 이 방에 들어왔으면 true */
+  joined: boolean;
   /** 3명 미만이면 빈 배열, 이후에는 3위까지만 */
   top: RankedPair[];
-  /** 나와 가장 잘 맞는 짝. 방에 들어오지 않은 사람은 null */
+  /** 나와 가장 잘 맞는 짝. 들어오지 않았거나 혼자면 null */
   myBest: RankedPair | null;
 };
 
@@ -61,7 +63,7 @@ export type DateLine = {
   fromPlan: boolean;
 };
 
-/** POST /api/ai/date 응답 */
+/** C의 POST /api/ai/date 응답 */
 export type DateScene = {
   pair: RankedPair;
   good: DateLine[];
@@ -69,7 +71,7 @@ export type DateScene = {
   santaComment: string;
 };
 
-/** POST /api/ai/mission 응답 */
+/** C의 POST /api/ai/mission 응답 */
 export type Mission = {
   pair: RankedPair;
   title: string;

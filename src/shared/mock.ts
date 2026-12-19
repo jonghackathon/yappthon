@@ -20,6 +20,7 @@ export const mockRoom: RoomView = {
   code: "demo",
   name: "올해도 솔로인 우리들",
   members: [jisu, doyun, seoyeon, minjun, haeun],
+  joined: true,
   top: [
     first,
     {
