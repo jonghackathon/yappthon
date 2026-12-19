@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
+import type { Expression } from "@/components/ui/ElementIcon";
 import type { Element } from "@/shared/types";
 
 // A의 공통 버튼과 카드(src/components/ui)가 develop에 합쳐지면 그것으로 바꾼다.
@@ -49,13 +50,18 @@ export function DemoBadge() {
   return <Tag className="self-center bg-sky">데모</Tag>;
 }
 
-const EMOJI: Record<Element, string> = { tree: "🎄", fire: "🔥", cookie: "🍪", bell: "🔔", snow: "❄️" };
 export const ELEMENT_NAME: Record<Element, string> = { tree: "트리", fire: "벽난로", cookie: "쿠키", bell: "종", snow: "눈" };
 
-export function Obj({ element, size = 48 }: { element: Element; size?: number }) {
-  return (
-    <span role="img" aria-label={ELEMENT_NAME[element]} className="inline-grid place-items-center leading-none" style={{ width: size, height: size, fontSize: size * 0.72 }}>
-      {EMOJI[element]}
-    </span>
-  );
+/** 캐릭터 그림. 파일은 scripts/make-expressions.mjs가 public/assets/expr/에 만든다. */
+function Character({ name, label, size, expression }: { name: string; label: string; size: number; expression: Expression }) {
+  // eslint-disable-next-line @next/next/no-img-element -- 작은 정적 SVG라 next/image가 필요 없다.
+  return <img src={`/assets/expr/${name}-${expression}.svg`} alt={label} width={size} height={size} className="inline-block shrink-0" />;
+}
+
+export function Obj({ element, size = 48, expression = "base" }: { element: Element; size?: number; expression?: Expression }) {
+  return <Character name={element} label={ELEMENT_NAME[element]} size={size} expression={expression} />;
+}
+
+export function Santa({ size = 48, expression = "base" }: { size?: number; expression?: Expression }) {
+  return <Character name="santa" label="산타" size={size} expression={expression} />;
 }
