@@ -1,8 +1,32 @@
 @import "tailwindcss";
 
+/* 공통 색과 글꼴. docs/wireframe.html의 :root 값을 그대로 쓴다. */
+@theme {
+  --color-red: #d93648;
+  --color-deep: #a81f35;
+  --color-pink: #ffdde3;
+  --color-ink: #3a1420;
+  --color-sub: #80505d;
+  --color-gold: #ffc94d;
+  --color-pine: #247a58;
+  --color-night: #2c2152;
+  --color-sky: #cfe6fa;
+  --font-jua: "Jua", "Apple SD Gothic Neo", sans-serif;
+}
+
 body {
-  background: #ffffff;
-  color: #171717;
-  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  /* 데스크톱에서 가운데 화면 양옆에 보이는 색 */
+  background: #f2eef0;
+  color: var(--color-ink);
+  font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
   word-break: keep-all;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-jua);
+  font-weight: 400;
+  line-height: 1.25;
 }

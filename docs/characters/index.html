@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>산타의 중매 캐릭터 (확정: v3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ver:#d9533b;--ochre:#e0a93a;--pine:#3f7a4f;--blue:#9fb6c8;--choc:#7a4a2e;--cream:#f6efe2;--night:#2c2152;--ink:#2b2523;--sub:#7a6a5f;--line:#e6dccb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.6 "Noto Sans KR","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+h1,h2,h3,.j{font-family:Jua,sans-serif;font-weight:400;line-height:1.15;margin:0}
+h1{font-size:clamp(34px,6vw,54px)}h2{font-size:clamp(28px,4vw,36px);margin-bottom:6px}h3{font-size:21px}
+p{margin:0}img{display:block;max-width:100%;height:auto}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--ochre);outline-offset:3px}
+.band{padding:clamp(36px,6vw,70px) max(18px,calc((100vw - 1180px)/2))}
+.lead{max-width:64ch;margin-top:8px;color:var(--sub)}
+nav{position:sticky;top:0;z-index:9;background:var(--ink);display:flex;gap:4px;overflow-x:auto;padding:8px max(12px,calc((100vw - 1180px)/2))}
+nav a{color:#fff;text-decoration:none;white-space:nowrap;padding:6px 12px;border-radius:99px;font-size:14px}
+nav a:hover{background:#4a403c}
+.ver{display:flex;gap:4px;margin-right:8px}.ver button{white-space:nowrap;background:#4a403c;color:#fff;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700}.ver button.on{background:var(--ochre);color:var(--ink)}
+.paper{background:#fff;border:2px solid var(--line);border-radius:20px}
+.hero .master{margin-top:24px;overflow:hidden}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chips span{background:#fff;border:2px solid var(--line);border-radius:99px;padding:3px 12px;font-size:14px}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.sw i{display:flex;align-items:flex-end;width:74px;height:56px;border-radius:12px;padding:4px 7px;font:12px/1.2 "Noto Sans KR";font-style:normal;color:#fff}
+
+/* 탐색 */
+.explore{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;margin-top:22px}
+.explore figure{margin:0;padding:10px;position:relative}
+.explore img{border-radius:12px}
+.explore figcaption{padding:10px 4px 2px;font-size:14px;color:var(--sub)}
+.explore figcaption b{display:block;font:19px Jua,sans-serif;color:var(--ink)}
+.explore .pick{border-color:var(--ver);border-width:3px}
+.badge{position:absolute;top:18px;left:18px;background:var(--ver);color:#fff;font:15px Jua,sans-serif;border-radius:99px;padding:3px 12px}
+table{border-collapse:collapse;width:100%;margin-top:18px;font-size:15px;background:#fff;border-radius:16px;overflow:hidden}
+th,td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:#efe6d6;font-weight:700}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:20px}
+.cmp figure{margin:0;padding:10px;text-align:center}.cmp figcaption{font-size:14px;color:var(--sub);margin-top:4px}
+
+/* 캐릭터 */
+.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;margin-top:22px}
+.card{padding:14px}
+.stage{height:230px;display:grid;place-items:center;border-radius:14px;background:var(--cream);overflow:hidden;cursor:pointer}
+.stage img{height:205px;width:auto;transform-origin:50% 95%}
+.stage img.top{transform-origin:50% 4%}
+.card h3{margin-top:12px}
+.el{display:inline-block;background:#efe6d6;border-radius:99px;padding:1px 9px;font:700 12px "Noto Sans KR";margin-left:6px;vertical-align:middle}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:8px 0 0;font-size:14px}
+.card dt{color:var(--sub)}.card dd{margin:0}
+.mv{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.mv button{background:#efe6d6;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700}
+.mv button.on{background:var(--ink);color:#fff}
+
+/* 움직임: 종이 인형처럼 기울고 끊어지게 */
+@keyframes sway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@keyframes hop{0%,55%,100%{transform:translateY(0) rotate(0)}20%{transform:translateY(-34px) rotate(-4deg)}38%{transform:translateY(0) rotate(2deg)}}
+@keyframes swing{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+@keyframes drop{0%{transform:translateY(-280px) rotate(-8deg)}60%{transform:translateY(0) rotate(4deg)}78%{transform:translateY(-10px) rotate(-2deg)}100%{transform:translateY(0) rotate(0)}}
+@keyframes peek{0%,100%{transform:translateY(0)}40%,60%{transform:translateY(28%)}}
+@keyframes stop{0%{transform:rotate(-4deg)}33%{transform:rotate(3deg) translateY(-3px)}66%{transform:rotate(-1deg)}100%{transform:rotate(-4deg)}}
+@keyframes pop{0%{transform:scale(.2) rotate(-14deg);opacity:0}60%{transform:scale(1.06) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@keyframes fly{0%{transform:translate(-120%,40%) rotate(-8deg)}50%{transform:translate(0,0) rotate(-3deg)}100%{transform:translate(120%,-50%) rotate(-10deg)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(200deg)}}
+.a-sway{animation:sway 3.2s ease-in-out infinite}
+.a-hop{animation:hop 1.6s ease-out infinite}
+.a-swing{animation:swing 2.4s ease-in-out infinite}
+.a-drop{animation:drop .8s cubic-bezier(.4,0,.6,1) both}
+.a-peek{animation:peek 2.6s ease-in-out infinite}
+.a-stop{animation:stop .9s steps(1,end) infinite}
+.a-pop{animation:pop .5s ease-out both}
+.a-fly{animation:fly 3.4s ease-in-out infinite}
+
+/* 표정 */
+.expr{display:grid;gap:16px;margin-top:22px}
+.expr .row{padding:12px}
+.faces{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+.faces figure{margin:0;text-align:center;font-size:13px;color:var(--sub)}
+.fw{aspect-ratio:3/4;border-radius:10px;background-repeat:no-repeat;background-size:500% auto;background-color:#fff}
+
+/* 합치기 */
+.merge{background:var(--night);color:#fff}.merge .lead{color:#cfc8ea}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center}
+.picks button{background:#3d3270;border-radius:14px;width:70px;height:70px;display:grid;place-items:center;border:3px solid transparent;padding:4px}
+.picks button img{max-height:58px;width:auto}
+.picks button.on{border-color:var(--ochre)}
+.picks .go{width:auto;height:auto;padding:12px 22px;background:var(--ochre);color:var(--ink);font:19px Jua,sans-serif}
+.arena{margin-top:18px;height:340px;border-radius:22px;background:#3a2f66;position:relative;overflow:hidden}
+.arena .l,.arena .r{position:absolute;bottom:34px;height:170px;width:auto;transition:transform .55s steps(4,end)}
+.arena .l{left:10%}.arena .r{right:10%}
+.arena.go .l{transform:translateX(75%) rotate(10deg)}.arena.go .r{transform:translateX(-75%) rotate(-10deg)}
+.arena .res{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:10px}
+.arena.done .l,.arena.done .r{display:none}.arena.done .res{display:grid}
+.res img{height:230px;width:auto;margin:0 auto}
+.res .j{font-size:30px;color:var(--ochre)}
+.bits{position:absolute;inset:0;pointer-events:none}
+.bits i{position:absolute;left:50%;top:45%;width:12px;height:9px;border-radius:2px;animation:bit .9s ease-out forwards}
+@keyframes bit{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+
+/* 커플 */
+.couples{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;margin-top:22px}
+.couples figure{margin:0;padding:12px;text-align:center}
+.couples .stage{height:200px}.couples .stage img{height:190px}
+.couples b{display:block;font:20px Jua,sans-serif;margin-top:8px}
+.couples small{color:var(--sub)}
+.kind{display:inline-block;font:700 12px "Noto Sans KR";border-radius:99px;padding:0 8px;margin-top:4px}
+.k-help{background:#dcebdc;color:var(--pine)}.k-fight{background:#f7dcd5;color:#a33a26}.k-same{background:#dde7ef;color:#3e5d77}
+
+/* 배경 */
+.bgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;margin-top:22px}
+.bgs figure{margin:0}.bgs img{border-radius:16px}
+.bgs figcaption{font-size:14px;margin-top:6px;color:var(--sub)}
+.phones{display:flex;flex-wrap:wrap;gap:26px;justify-content:center;margin-top:28px}
+.phone{width:300px;height:620px;border-radius:40px;background:var(--ink);padding:9px}
+.phone .s{height:100%;border-radius:32px;overflow:hidden;position:relative;background:var(--night) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:52px 18px 22px;color:#fff;text-align:center}
+.flakes{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.flakes i{position:absolute;top:-12px;width:7px;height:7px;background:#f6efe2;opacity:.9;border-radius:2px;animation:fall linear infinite}
+.phone .btn{position:relative;width:100%;min-height:48px;border-radius:16px;background:var(--ochre);color:var(--ink);font:19px Jua,sans-serif;display:grid;place-items:center}
+.phone .sl{position:relative;width:100%;height:170px}.phone .sl img{position:absolute;width:230px;left:25px;top:0}
+.tree{position:relative;width:100%;flex:1;margin:10px 0}
+.tree img{position:absolute;width:54px}
+
+.refs{columns:2 320px;column-gap:28px;margin-top:16px;font-size:15px;padding-left:18px}
+.refs li{margin-bottom:6px;break-inside:avoid}.refs a{color:#a33a26}
+.missing{display:grid;place-items:center;height:100%;color:var(--sub);font-size:13px}
+@media(max-width:600px){.cmp{grid-template-columns:minmax(0,1fr)}.explore{grid-template-columns:minmax(0,1fr)}}
+td,th{overflow-wrap:anywhere}body{overflow-x:clip}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="#top">기준 그림</a><a href="#cast">캐릭터</a><a href="#expr">표정</a><a href="#merge">합치기</a><a href="#couples">커플 15</a><a href="#bg">배경</a><a href="#ref">참고</a>
+</nav>
+
+<header class="band hero" id="top">
+  <h1 id="heroTitle">산타의 중매 캐릭터</h1>
+  <p class="lead" id="heroDesc"></p>
+  <div class="chips" id="chips"></div>
+  <div class="sw" id="sw"></div>
+  <div class="master paper"><img id="masterImg" src="" alt="다섯 사물 캐릭터와 산타 기준 그림"></div>
+</header>
+
+<section class="band" id="cast" style="background:#fff">
+  <h2>캐릭터</h2>
+  <p class="lead">그림을 누르면 트리에 걸리듯 떨어져요. 버튼으로 움직임을 바꿔보세요.</p>
+  <div class="cast" id="castGrid"></div>
+</section>
+
+<section class="band" id="expr">
+  <h2>표정 다섯 가지</h2>
+  <p class="lead">기본, 뿌듯, 부끄, 놀람, 삐짐. 몸은 그대로 두고 얼굴만 바꿨어요.</p>
+  <div class="expr" id="exprList"></div>
+</section>
+
+<section class="band merge" id="merge">
+  <h2>사물 합치기</h2>
+  <p class="lead">사물 두 개를 고르고 합쳐보세요. 와이어프레임 14번 화면의 움직임이에요.</p>
+  <div class="picks" id="picks"></div>
+  <div class="arena" id="arena">
+    <img class="l" alt=""><img class="r" alt="">
+    <div class="res"><div><img alt=""><p class="j"></p><p class="t"></p></div></div>
+    <div class="bits"></div>
+  </div>
+</section>
+
+<section class="band" id="couples">
+  <h2>커플 15개</h2>
+  <p class="lead">다섯 사물의 모든 조합이에요. 초록은 서로 돕는 사이, 주홍은 부딪히는 사이, 파랑은 닮은 사이예요.</p>
+  <div class="couples" id="coupleGrid"></div>
+</section>
+
+<section class="band" id="bg" style="background:#efe6d6">
+  <h2>배경과 화면 예시</h2>
+  <p class="lead">배경에는 캐릭터와 글자를 넣지 않았어요. 캐릭터는 위에 따로 올려요.</p>
+  <div class="bgs" id="bgGrid"></div>
+  <div class="phones">
+    <div class="phone"><div class="s" style="background-image:url(web/bg-home.webp)">
+      <div class="flakes" data-n="22"></div>
+      <div style="position:relative"><p class="j" style="font-size:38px">산타의 중매</p><p style="font-size:14px;margin-top:6px">내 스토리에 온 사람 중에<br>인연이 있을지도 몰라요</p></div>
+      <div class="sl"><img class="a-fly" src="web/char-sleigh.webp" alt="썰매 타는 산타"></div>
+      <div class="btn">나는 왜 솔로일까?</div>
+    </div></div>
+    <div class="phone"><div class="s" style="background-image:url(web/bg-tree.webp)">
+      <div class="flakes" data-n="14"></div>
+      <div style="position:relative"><p class="j" style="font-size:28px">지수님의 트리</p><p style="font-size:14px;margin-top:4px">7명이 걸렸어요. 그중 3명은 몰래</p></div>
+      <div class="tree" id="ornaments"></div>
+      <div class="btn">몰래 건 장식 눌러보기</div>
+    </div></div>
+  </div>
+</section>
+
+<section class="band" id="ref" style="background:#fff">
+  <h2>참고한 회사와 작가</h2>
+  <p class="lead">원칙만 가져왔고, 생성 지시문에 이름을 넣지 않았어요. 새 캐릭터를 만드는 법은 <code>README.md</code>, 지시문은 <code>prompts/</code>에 있어요.</p>
+  <ul class="refs">
+    <li><a href="https://old.designcurial.com/news/miffy-creator-dick-bruna---the-art-of-reduction-270115-4497133/">딕 브루나: 줄이는 기술</a></li>
+    <li><a href="https://grapheine.com/en/magazine/dick-bruna-minimalist-graphic-designer-and-father-of-the-most-famous-rabbit/">Grapheine: 딕 브루나</a></li>
+    <li><a href="https://lateralaction.com/articles/miffy/">Lateral Action: 미피</a></li>
+    <li><a href="https://publishersweekly.com/pw/by-topic/childrens/childrens-authors/article/85966-four-questions-for-jon-klassen.html">존 클라센: 무표정과 질감</a></li>
+    <li><a href="https://www.artofthepicturebook.com/-check-in-with/2014/10/15/interview-with-jon-klassen?format=amp">존 클라센: 눈이 먼저</a></li>
+    <li><a href="https://en.wikipedia.org/wiki/Sumikko_Gurashi">스미코구라시: 사물 캐릭터, 낙서에서 출발</a></li>
+    <li><a href="https://en.wikipedia.org/wiki/Yuri_Yokomizo">요코미조 유리</a></li>
+    <li><a href="https://www.kakaocorp.com/page/detail/9435">카카오프렌즈: 결점 하나씩</a></li>
+    <li><a href="https://www.koreaherald.com/article/970917">카카오 이모티콘 작가 인터뷰</a></li>
+    <li><a href="https://en.wikipedia.org/wiki/Line_Friends">라인프렌즈 브라운: 무표정</a></li>
+    <li><a href="https://pedia.watcha.com/en/contents/b4MWanG">망그러진 곰: 힘을 빼고 그리기</a></li>
+    <li><a href="https://wearecollins.com/work/mailchimp">COLLINS: 메일침프 일러스트</a></li>
+    <li><a href="https://www.fastcompany.com/90241616/see-mailchimps-weird-new-branding">Fast Company: 메일침프의 이상한 브랜딩</a></li>
+    <li><a href="https://blog.duolingo.com/world-character-visemes">듀오링고: 캐릭터 입 모양</a></li>
+    <li><a href="https://rive.app/blog/duolingo-s-ai-powered-video-call-brings-lily-to-life">Rive: 듀오링고 Lily</a></li>
+    <li><a href="https://en.wikipedia.org/wiki/Model_sheet">Model sheet</a></li>
+    <li><a href="https://creativebloq.com/how-to/make-your-own-character-bible">Creative Bloq: 캐릭터 바이블</a></li>
+    <li><a href="https://blog.cg-wire.com/character-sheet-animation">CG Wire: 캐릭터 시트</a></li>
+    <li><a href="https://www.lovart.ai/blog/ai-illustration-mistakes">Lovart: AI 일러스트 실수</a></li>
+    <li><a href="https://creativepool.com/magazine/features/how-to-avoid-making-creative-work-that-looks-like-ai.35166">Creativepool: AI처럼 보이지 않게</a></li>
+  </ul>
+</section>
+
+<script>
+const VERS={
+  v3:{dir:'web/',master:'00-master-lineup',chips:['와이어프레임 그대로','외곽선 없음','오른쪽 그림자 한 면','세로 점 눈 + 분홍 볼','팔다리 없는 사물','움직임은 CSS'],sw:[['빨강','#d93648'],['진빨강','#a81f35'],['분홍','#f0798a'],['금색','#ffc94d'],['초록','#2e9a6b'],['하늘','#5aa7e0'],['벽돌','#d9654a'],['자두 잉크','#3a1420']],t:'산타의 중매 캐릭터',d:'와이어프레임의 캐릭터를 그대로 다듬었어요. 외곽선 없는 단색 면, 오른쪽에 진한 그림자 한 면, 세로로 긴 점 눈과 분홍 볼. 앱 화면과 바로 어울려요.'},
+};
+let V='web/',VER='v3';
+const C={
+  snow:{n:'누니',el:'눈 · 물',look:'손으로 뭉친 눈덩이, 다리 없음, 아래가 녹음',who:'좋아해도 티를 안 내요',flaw:'늘 시선을 피해요',mv:'sway'},
+  fire:{n:'불씨',el:'벽난로 · 불',look:'좁고 비뚤어진 벽돌 굴뚝',who:'급하고 솔직해요',flaw:'말이 앞서 몸이 앞으로 기울어요',mv:'stop'},
+  tree:{n:'소리',el:'트리 · 나무',look:'가지가 듬성한 소나무, 팔 없음',who:'차분하고 잘 들어줘요',flaw:'별이 떨어질 듯 기울었어요',mv:'sway'},
+  cookie:{n:'생강이',el:'진저쿠키 · 흙',look:'두툼한 쿠키',who:'무표정하게 뿌듯해해요',flaw:'머리가 한 입 베어 먹혔어요',mv:'hop'},
+  bell:{n:'딸랑이',el:'종 · 쇠',look:'빨간 끈에 매달린 놋쇠 방울',who:'시끄러워요',flaw:'한쪽이 찌그러졌어요',mv:'swing',top:1},
+  santa:{n:'중매 산타',el:'진행자',look:'코끝 안경, 연필, 빨간 명부',who:'다 겪어본 중매 전문가',flaw:'안경이 늘 흘러내려요',mv:'sway'},
+  deer:{n:'길 잃은 루돌프',el:'기다림',look:'코에 불이 꺼진 사슴, 종이 등불',who:'몰래 건 사람의 기다림',flaw:'코가 안 켜져요',mv:'sway'},
+  secret:{n:'몰래 상자',el:'몰래 걸기',look:'밤 보라 상자, 물음표 리본',who:'뚜껑 틈으로 엿봐요',flaw:'자꾸 들킬 뻔해요',mv:'peek'},
+  open:{n:'열린 상자',el:'이브 공개',look:'뚜껑이 열린 상자',who:'드디어 공개!',flaw:'-',mv:'hop'},
+  gift:{n:'선물 상자',el:'친구로 걸기',look:'빨간 상자, 금색 리본',who:'반가워요',flaw:'-',mv:'hop',only:'v3'},
+  orange:{n:'귤',el:'처량한 계획',look:'귤 한 알',who:'귤 까면서 영화',flaw:'-',mv:'sway',only:'v3'}
+};
+const L3={snow:['귀마개, 눈꽃 머리띠, 빨간 목도리를 한 눈덩이','늘 시선을 피해요'],fire:['초록 장식을 단 벽돌 벽난로, 얼굴은 불꽃','말이 앞서요'],tree:['별과 방울을 단 트리','듣기만 하고 자기 얘기를 못 해요'],cookie:['빨간 나비넥타이를 맨 진저쿠키','자랑이 길어요'],bell:['빨간 리본을 단 금색 종','가만히 있지를 못해요'],santa:['빨간 모자, 흰 수염','명부를 자주 잃어버려요'],deer:['빨간 코, 식은땀 한 방울','늘 길을 잃어요'],secret:['밤 보라 상자, 물음표 태그','자꾸 들킬 뻔해요'],open:['하트가 쏟아지는 상자','-']};
+const MOVES=['sway','hop','swing','stop','peek','drop'];
+const EL=['snow','fire','tree','cookie','bell'];
+const P=[['snow','fire','온천 커플','녹거나 끓거나 둘 중 하나','fight'],['snow','tree','화이트 크리스마스 커플','같이 있으면 풍경이 돼요','help'],['snow','cookie','슈거파우더 커플','솔솔 뿌리면 달콤해요','fight'],['snow','bell','눈썰매 커플','신나면 아무도 못 말려요','help'],['fire','tree','모닥불 커플','불붙으면 밤새 얘기해요','help'],['fire','cookie','갓 구운 커플','처음부터 따끈따끈해요','help'],['fire','bell','대장간 커플','부딪힐수록 단단해져요','fight'],['tree','cookie','오너먼트 커플','한쪽이 늘 매달려요','fight'],['tree','bell','트리 꼭대기 커플','서로 주인공이 되고 싶어요','fight'],['cookie','bell','간식시간 커플','종 치면 일단 먹어요','help'],['snow','snow','눈사람 커플','둘이 포개야 완성돼요','same'],['fire','fire','캠프파이어 커플','누가 좀 말려주세요','same'],['tree','tree','숲속 커플','각자 서 있어도 편해요','same'],['cookie','cookie','과자집 커플','집 밖으로 안 나가요','same'],['bell','bell','캐럴 커플','둘 다 말이 안 끝나요','same']];
+const KIND={help:['k-help','서로 도와요'],fight:['k-fight','부딪혀요'],same:['k-same','닮았어요']};
+const $=q=>document.querySelector(q);
+const pic=(src,cls='',alt='')=>{const i=new Image();i.src=src;i.alt=alt;i.className=cls;i.onerror=()=>i.replaceWith(Object.assign(document.createElement('div'),{className:'missing',textContent:'아직 만드는 중'}));return i};
+const play=(img,mv,keep='')=>{img.className=keep;void img.offsetWidth;img.className=(keep+' a-'+mv).trim()};
+
+function render(){
+['#castGrid','#exprList','#picks','#coupleGrid','#bgGrid','#ornaments'].forEach(q=>$(q).innerHTML='');
+const vv=VERS[VER];$('#masterImg').src=V+vv.master+'.webp';$('#heroTitle').textContent=vv.t;$('#heroDesc').textContent=vv.d;
+$('#chips').innerHTML=vv.chips.map(c=>`<span>${c}</span>`).join('');
+$('#sw').innerHTML=vv.sw.map(([n,c])=>`<i style="background:${c};color:${['#f6efe2','#ffc94d','#cfe6fa','#e0a93a','#9fb6c8'].includes(c)?'#2b2523':'#fff'}">${n}</i>`).join('');
+/* 캐릭터 */
+for(const [k,c] of Object.entries(C)){
+  if(c.only&&c.only!==VER)continue;
+  const lk=L3[k]?L3[k][0]:c.look,fl=L3[k]?L3[k][1]:c.flaw;
+  const card=document.createElement('article');card.className='card paper';
+  card.innerHTML=`<div class="stage"></div><h3>${c.n}<span class="el">${c.el}</span></h3><dl><dt>몸</dt><dd>${lk}</dd><dt>성격</dt><dd>${c.who}</dd><dt>결점</dt><dd>${fl}</dd></dl><div class="mv"></div>`;
+  const keep=c.top?'top':'';
+  const img=pic(`${V}char-${k}.webp`,`${keep} a-${c.mv}`.trim(),c.n);
+  const st=card.querySelector('.stage');st.append(img);
+  st.onclick=()=>{play(img,'drop',keep);setTimeout(()=>play(img,c.mv,keep),850)};
+  const mv=card.querySelector('.mv');
+  MOVES.forEach(m=>{const b=document.createElement('button');b.textContent=m;if(m===c.mv)b.classList.add('on');b.onclick=()=>{mv.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');play(img,m,m==='swing'?'top':'')};mv.append(b)});
+  $('#castGrid').append(card);
+}
+
+/* 표정: 한 장을 다섯 칸으로 잘라 보여준다 */
+const FACE=['기본','뿌듯','부끄','놀람','삐짐'];
+['snow','fire','tree','cookie','bell','santa'].forEach(k=>{
+  const row=document.createElement('div');row.className='row paper';
+  row.innerHTML=`<h3>${C[k].n}</h3><div class="faces">${FACE.map((f,i)=>`<figure><div class="fw" style="background-image:url(${V}expr-${k}.webp);background-position:${i*25}% 50%"></div><figcaption>${f}</figcaption></figure>`).join('')}</div>`;
+  $('#exprList').append(row);
+});
+
+/* 합치기 */
+let sel=['snow','fire'];const go=document.createElement('button');go.className='go';go.textContent='합치기';
+const picks=$('#picks'),ar=$('#arena');
+EL.forEach(k=>{const b=document.createElement('button');b.title=C[k].n;b.dataset.k=k;b.append(pic(`${V}char-${k}.webp`,'',C[k].n));b.onclick=()=>{sel=sel.length===2?[k]:[...sel,k];upd()};picks.append(b)});
+picks.append(go);
+function upd(){
+  picks.querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',sel.includes(b.dataset.k)));
+  ar.className='arena';
+  ar.querySelector('.l').src=`${V}char-${sel[0]}.webp`;
+  ar.querySelector('.r').src=`${V}char-${sel[1]||sel[0]}.webp`;
+}
+go.onclick=()=>{
+  const a=sel[0],b=sel[1]||sel[0];
+  const p=P.find(x=>(x[0]===a&&x[1]===b)||(x[0]===b&&x[1]===a));
+  ar.className='arena';void ar.offsetWidth;ar.classList.add('go');
+  setTimeout(()=>{
+    ar.classList.add('done');
+    const r=ar.querySelector('.res img');r.src=`${V}couple-${p[0]}-${p[1]}.webp`;play(r,'pop');
+    ar.querySelector('.res .j').textContent=p[2];ar.querySelector('.res .t').textContent=p[3];
+    const bits=ar.querySelector('.bits');bits.innerHTML='';
+    for(let i=0;i<16;i++){const h=document.createElement('i');const t=Math.random()*Math.PI*2,d=80+Math.random()*100;h.style.setProperty('--x',Math.cos(t)*d+'px');h.style.setProperty('--y',Math.sin(t)*d+'px');h.style.setProperty('--r',(Math.random()*360|0)+'deg');h.style.background=['#d9533b','#e0a93a','#f6efe2','#9fb6c8'][i%4];bits.append(h)}
+  },580);
+};
+upd();
+
+/* 커플 */
+P.forEach(([a,b,n,t,k])=>{
+  const f=document.createElement('figure');f.className='paper';
+  f.innerHTML=`<div class="stage"></div><b>${n}</b><small>${t}</small><br><span class="kind ${KIND[k][0]}">${C[a].n} + ${C[b].n} · ${KIND[k][1]}</span>`;
+  const img=pic(`${V}couple-${a}-${b}.webp`,'a-sway',n);
+  img.style.animationDelay=-Math.random()*3+'s';
+  const st=f.querySelector('.stage');st.append(img);st.onclick=()=>play(img,'pop');
+  $('#coupleGrid').append(f);
+});
+
+/* 배경 */
+[['home','첫 화면'],['tree','내 트리'],['story','인스타 스토리 카드'],['stage','본선 큰 화면']].forEach(([k,t])=>{
+  const f=document.createElement('figure');f.append(pic(`${V}bg-${k}.webp`,'',t));
+  f.insertAdjacentHTML('beforeend',`<figcaption>${t}</figcaption>`);$('#bgGrid').append(f);
+});
+hang();
+document.querySelector('.phone .s').style.backgroundImage=`url(${V}bg-home.webp)`;document.querySelectorAll('.phone .s')[1].style.backgroundImage=`url(${V}bg-tree.webp)`;document.querySelector('.phone .sl img').src=V+'char-sleigh.webp';
+}
+document.querySelectorAll('.flakes').forEach(el=>{for(let i=0;i<+el.dataset.n;i++){const s=document.createElement('i');s.style.left=Math.random()*100+'%';s.style.animationDuration=5+Math.random()*6+'s';s.style.animationDelay=-Math.random()*9+'s';el.append(s)}});
+function hang(){
+[['snow',38,22],['bell',58,30],['cookie',26,46],['secret',62,50],['fire',40,62],['secret',20,70],['secret',66,74]].forEach(([k,x,y],i)=>{
+  const o=pic(`${V}char-${k}.webp`,k==='bell'?'top a-swing':'a-drop',C[k].n);
+  o.style.left=x+'%';o.style.top=y+'%';o.style.animationDelay=(k==='bell'?0:i*.25)+'s';$('#ornaments').append(o);
+});
+}
+render();
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@
 
 Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · Supabase · Vercel
 
-**먼저 [역할 나누기](docs/TEAM.md)를 읽는다.** 내 담당이 아닌 파일은 커밋이 막힌다.
+**먼저 [사이트 구조](docs/structure.html)와 [API 약속](docs/API.md)을 읽는다.** 담당 파일은 따로 없다. 누구나 어느 파일이든 고칠 수 있다.
 
 ## 시작하기
 
@@ -25,7 +25,8 @@ npm run dev                  # http://localhost:3000
 |---|---|
 | `src/app` | 화면 |
 | `src/app/api` | 서버 API |
-| `src/lib` | 공통 코드, Supabase 연결 |
+| `src/lib` | 사주 계산(`manse`, `saju`, `match`), 결과지(`report`), DB(`db`) |
+| `supabase/schema.sql` | DB 테이블. Supabase SQL Editor에서 실행 |
 | `docs` | 기획, AI 활용 보고서 초안 |
 | `ai-history` | 각자의 AI 대화 기록 (커밋되지 않음) |
 
@@ -39,7 +40,7 @@ npm run dev                  # http://localhost:3000
 
 ## 배포
 
-- Vercel에 이 저장소를 연결하고 `.env.example`의 값 두 개를 환경 변수로 넣는다. `main`에 합치면 배포된다.
+- Vercel에 이 저장소를 연결하고 `.env.example`의 값을 환경 변수로 넣는다. `main`에 합치면 배포된다.
 - Vercel 무료 요금제는 비공개 저장소에서 계정 주인이 아닌 사람의 커밋을 배포하지 않는다.
 - Deployment Protection이 Production까지 막고 있지 않은지 확인한다.
 
