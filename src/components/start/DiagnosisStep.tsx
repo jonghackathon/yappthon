@@ -14,7 +14,7 @@ const DIAGNOSIS: Record<Element, { why: string; good: string }> = {
 export function DiagnosisStep({ nickname, saju, onNext }: { nickname: string; saju: SajuResult; onNext: () => void }) {
   const text = DIAGNOSIS[saju.element];
   return (
-    <Screen tone="pink">
+    <Screen tone="cream">
       <Card className="relative pb-5">
         <div className="flex flex-col items-center gap-2 text-center">
           <b className="text-[13px] text-deep">솔로 사유 진단서</b>
@@ -25,7 +25,7 @@ export function DiagnosisStep({ nickname, saju, onNext }: { nickname: string; sa
         </div>
         <p className="my-2.5">{text.why}</p>
         <p className="pr-16 text-[13px] text-sub">장점: {text.good}</p>
-        <div className="absolute right-3 bottom-2.5 grid size-[62px] -rotate-[14deg] place-items-center rounded-full border-[3px] border-red text-center font-jua text-[15px] leading-tight text-red">
+        <div className="absolute right-3 bottom-2.5 grid size-[62px] -rotate-[14deg] place-items-center rounded-full border-[3px] border-red bg-white/90 text-center font-jua text-[15px] leading-tight text-red shadow-xs">
           산타
           <br />
           인증

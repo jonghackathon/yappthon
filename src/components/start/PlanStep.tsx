@@ -9,7 +9,7 @@ const MAX = 40;
 export function PlanStep({ onDone }: { onDone: (plan: string) => void }) {
   const [plan, setPlan] = useState("");
   return (
-    <Screen tone="pink">
+    <Screen tone="cream">
       <h1 className="text-[23px]">
         올해 가장 처량한
         <br />
@@ -17,7 +17,7 @@ export function PlanStep({ onDone }: { onDone: (plan: string) => void }) {
       </h1>
       <textarea
         aria-label="처량한 크리스마스 계획"
-        className="min-h-[74px] w-full resize-none rounded-[14px] border-2 border-pink bg-white p-3 outline-none focus:border-red"
+        className="min-h-[74px] w-full resize-none rounded-[14px] border-2 border-pink bg-white p-3 shadow-[0_2px_8px_rgba(58,20,32,0.05)] outline-none focus:border-red"
         placeholder="귤 까면서 나 홀로 영화 정주행"
         maxLength={MAX}
         value={plan}

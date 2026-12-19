@@ -11,11 +11,12 @@
   --color-pine: #247a58;
   --color-night: #2c2152;
   --color-sky: #cfe6fa;
+  --color-cream: #fdf6ec;
   --font-jua: "Jua", "Apple SD Gothic Neo", sans-serif;
 }
 
 body {
-  background: #ffffff;
+  background: var(--color-cream);
   color: var(--color-ink);
   font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
   word-break: keep-all;
@@ -28,4 +29,52 @@ h4 {
   font-family: var(--font-jua);
   font-weight: 400;
   line-height: 1.25;
+}
+
+@keyframes santa-enter {
+  0% {
+    opacity: 0;
+    transform: translate3d(calc(50vw + 140px), -36px, 0) rotate(-6deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+    transform: translate3d(-10px, 4px, 0) rotate(1.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+}
+
+@keyframes santa-leave {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+    transform: translate3d(14px, 4px, 0) rotate(3deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(-50vw - 160px), -50px, 0) rotate(-10deg);
+  }
+}
+
+.animate-santa-enter {
+  animation: santa-enter 1.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-santa-leave {
+  animation: santa-leave 0.85s cubic-bezier(0.4, 0, 0.7, 0.4) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-santa-enter,
+  .animate-santa-leave {
+    animation: none;
+  }
 }
