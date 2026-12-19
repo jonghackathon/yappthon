@@ -1,0 +1,19 @@
+Use the imagegen skill with the built-in image_gen tool. Image 1 (attached) is the OFFICIAL character sheet from our wireframe (row 1: Snow with earmuffs, snowflake and red scarf / Fireplace with a fire-face inside and a green garland / Tree with star and ornaments / Gingerbread with red bow tie / Gold bell with red bow; row 2: Santa bust / Reindeer with red nose / Gift box / Opened box with hearts / Hot-spring bowl; row 3: Orange / Star wand / Santa sleigh / Letter / Snowflake).
+Your job: redraw and extend these EXACT characters as a professional Korean app illustrator would deliver them — same designs, same proportions, same face, same colors, just more carefully crafted. Stay ON-MODEL with Image 1.
+Generate each listed asset with ONE separate image_gen call, in order. After each one, copy the final PNG to the given path. Do not create or edit any other file. Do not run git. If one fails, retry once.
+
+STYLE LOCK (from Image 1):
+- Flat vector illustration, NO outlines. Flat solid fills only.
+- Two-tone shading: one hard-edged darker shape on the right side of each form (like the bell, gift and santa hat in Image 1). Light comes from top-left. Occasional single flat highlight shape (like the bell's highlight stripe).
+- Face (identical on every character): two small vertical oval eyes in dark plum #3a1420, a small round curved smile, two pink oval cheeks #ff8fa0, placed in the middle-lower part of the object.
+- Characters are objects with faces; NO arms or legs unless the object already has them (only the gingerbread has limbs).
+- Palette: red #d93648, deep red #a81f35, pink #f0798a / #ffdde3, plum #3a1420, gold #ffc94d / #e9a92b, pine green #2e9a6b / #247a58, sky blue #5aa7e0 / #cfe6fa, brick #d9654a, brown #c9844e / #a0603a, white.
+- Crafted feel: clean geometric construction, consistent corner radii, deliberate simple shapes, generous spacing.
+AVOID: outlines, gradients, 3D, glossy airbrush, textures/grain, sparkly anime eyes, eyelashes, extra limbs, realistic rendering, text, watermark, different face style.
+
+ASSETS:
+1. Onsen couple: the Snow character sitting in the brown hot-spring bowl from Image 1 with the Fire face peeking up at its side, small flat steam curls. Couple icon: the two characters from Image 1 combined into one compact sticker-like composition, both faces visible and happy, at most 2 small hearts. Same flat style. Transparent background, square 1024x1024, no text. -> docs/characters/original/couple-snow-fire.png
+2. White Christmas couple: the Tree with a small Snow character resting on its branches. Couple icon: the two characters from Image 1 combined into one compact sticker-like composition, both faces visible and happy, at most 2 small hearts. Same flat style. Transparent background, square 1024x1024, no text. -> docs/characters/original/couple-snow-tree.png
+3. Sugar powder couple: Snow next to Gingerbread, white snow sprinkled on the gingerbread's head. Couple icon: the two characters from Image 1 combined into one compact sticker-like composition, both faces visible and happy, at most 2 small hearts. Same flat style. Transparent background, square 1024x1024, no text. -> docs/characters/original/couple-snow-cookie.png
+4. Sled couple: the Snow character riding on top of the Bell lying on its side like a sled, a few motion lines. Couple icon: the two characters from Image 1 combined into one compact sticker-like composition, both faces visible and happy, at most 2 small hearts. Same flat style. Transparent background, square 1024x1024, no text. -> docs/characters/original/couple-snow-bell.png
+5. Snowman couple: two Snow characters stacked into a snowman, sharing one red scarf. Couple icon: the two characters from Image 1 combined into one compact sticker-like composition, both faces visible and happy, at most 2 small hearts. Same flat style. Transparent background, square 1024x1024, no text. -> docs/characters/original/couple-snow-snow.png
