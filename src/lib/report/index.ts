@@ -1,30 +1,14 @@
 import type { Element, PairReport, RankedPair, ReportPerson, ReportPoint } from "@/shared/types";
+import { ELEMENTS, LABEL, OHAENG, STEM_ELEMENT, dayPillarPoints, josa, type ReportInput } from "./manse";
 
 /**
  * 두 사람의 사주로 궁합 결과지를 만든다. AI를 쓰지 않고 정해진 규칙으로만 쓴다.
- * 점수는 C의 matchPair가 낸 값을 그대로 쓰고, 여기서는 "왜 그런지"만 풀어 쓴다.
- * 규칙은 docs/REPORT.md에 있다.
+ * 점수는 matchPair가 낸 값을 그대로 쓰고, 여기서는 "왜 그런지"만 풀어 쓴다.
+ * 다섯 기운으로 보는 근거는 이 파일에, 만세력(일주)으로 보는 근거는 manse.ts에 있다.
+ * AI가 켜져 있으면 buildEvidence의 근거로 AI가 문장을 다시 쓴다(prompt.ts).
  */
 
-export type ReportInput = {
-  member: RankedPair["a"];
-  counts: Record<Element, number>;
-  /** 태어난 날의 기둥, 예: "임신". 서버 안에서만 쓰고 응답에는 넣지 않는다 */
-  dayPillar: string;
-};
-
-/** 서로 낳아주는 순서. 트리 → 벽난로 → 쿠키 → 종 → 눈 → 트리 */
-const ELEMENTS: Element[] = ["tree", "fire", "cookie", "bell", "snow"];
-
-export const LABEL: Record<Element, string> = {
-  tree: "트리",
-  fire: "벽난로",
-  cookie: "쿠키",
-  bell: "종",
-  snow: "눈",
-};
-
-const OHAENG: Record<Element, string> = { tree: "목", fire: "화", cookie: "토", bell: "금", snow: "수" };
+export { LABEL, type ReportInput };
 
 const SUMMARY: Record<Element, string> = {
   tree: "한번 마음먹으면 곧게 자라는 사람",
@@ -51,11 +35,6 @@ const MANY: Record<Element, string> = {
   snow: "말없이도 마음을 잘 읽어요",
 };
 
-const STEM_ELEMENT: Record<string, Element> = {
-  갑: "tree", 을: "tree", 병: "fire", 정: "fire", 무: "cookie",
-  기: "cookie", 경: "bell", 신: "bell", 임: "snow", 계: "snow",
-};
-
 const STEM_IMAGE: Record<string, string> = {
   갑: "큰 나무", 을: "덩굴꽃", 병: "한낮의 해", 정: "촛불", 무: "큰 산",
   기: "너른 밭", 경: "단단한 바위", 신: "반짝이는 보석", 임: "큰 바다", 계: "봄비",
@@ -79,17 +58,6 @@ const PRESSES: Record<Element, string> = {
   snow: "눈이 벽난로 불을 꺼뜨려요",
 };
 
-// 천간합: 태어난 날의 첫 글자끼리 끌어당기는 짝
-const STEM_PAIRS = ["갑기", "을경", "병신", "정임", "무계"];
-// 육합과 충: 태어난 날의 아래 글자끼리의 관계
-const BRANCH_HARMONY = ["자축", "인해", "묘술", "진유", "사신", "오미"];
-const BRANCH_CLASH = ["자오", "축미", "인신", "묘유", "진술", "사해"];
-
-/** 받침이 있으면 앞 조사, 없으면 뒤 조사. josa("종", "이", "가") → "종이" */
-const josa = (word: string, withBatchim: string, without: string) =>
-  word + ((word.charCodeAt(word.length - 1) - 0xac00) % 28 ? withBatchim : without);
-
-const isPair = (list: string[], x: string, y: string) => list.includes(x + y) || list.includes(y + x);
 const next = (e: Element, step: number) => ELEMENTS[(ELEMENTS.indexOf(e) + step) % 5];
 
 function person(input: ReportInput): ReportPerson {
@@ -165,40 +133,6 @@ function fillPoints(a: ReportInput, b: ReportInput): ReportPoint[] {
   return points.sort((p, q) => q.count - p.count).slice(0, 2).map((p) => p.point);
 }
 
-function dayPoints(a: ReportInput, b: ReportInput): ReportPoint[] {
-  const [sa, sb] = [a.dayPillar[0], b.dayPillar[0]];
-  const [ba, bb] = [a.dayPillar[1], b.dayPillar[1]];
-  const points: ReportPoint[] = [];
-  if (isPair(STEM_PAIRS, sa, sb)) {
-    points.push({
-      tone: "good",
-      title: "처음 봐도 끌리는 사이",
-      body: `${josa(sa + OHAENG[STEM_ELEMENT[sa]], "과", "와")} ${sb}${OHAENG[STEM_ELEMENT[sb]]}는 서로 합을 이루는 글자예요. 사주에서 가장 대표적인 끌림이에요.`,
-    });
-  }
-  // 아래 글자는 생일을 짐작하게 할 수 있어 글자 대신 관계만 쓴다.
-  if (isPair(BRANCH_HARMONY, ba, bb)) {
-    points.push({
-      tone: "good",
-      title: "속마음이 잘 맞아요",
-      body: "태어난 날의 아래 글자끼리 합을 이뤄요(육합). 같이 있으면 마음이 편해요.",
-    });
-  } else if (isPair(BRANCH_CLASH, ba, bb)) {
-    points.push({
-      tone: "care",
-      title: "하루 리듬이 달라요",
-      body: "태어난 날의 아래 글자끼리 부딪혀요(충). 약속 시간부터 맞춰 보세요.",
-    });
-  } else if (ba === bb) {
-    points.push({
-      tone: "info",
-      title: "하루 리듬이 닮았어요",
-      body: "태어난 날의 아래 글자가 같아요. 배고픈 시간도 졸린 시간도 비슷해요.",
-    });
-  }
-  return points;
-}
-
 function combinedPoint(combined: Record<Element, number>): ReportPoint {
   const empty = ELEMENTS.filter((e) => combined[e] === 0);
   if (empty.length) {
@@ -233,23 +167,33 @@ const TIP: Record<PairReport["relation"], string> = {
 export const HOW_SCORED =
   "점수는 두 사람을 합친 다섯 기운이 고른 정도, 서로 없는 기운을 채워주는지, 사물끼리의 관계로 계산했어요. 재미로 보는 궁합이에요.";
 
+const combine = (a: ReportInput, b: ReportInput) =>
+  Object.fromEntries(ELEMENTS.map((e) => [e, a.counts[e] + b.counts[e]])) as Record<Element, number>;
+
+/**
+ * 두 사람 사이에서 찾은 근거를 모두 돌려준다. 앞에 있을수록 궁합에서 크게 보는 것이다.
+ * 규칙 결과지는 앞의 6개를 쓰고, AI에게는 전부 보낸다.
+ */
+export function buildEvidence(a: ReportInput, b: ReportInput): { relation: PairReport["relation"]; evidence: ReportPoint[] } {
+  const { relation, point } = relationPoint(a, b);
+  const day = dayPillarPoints(a, b);
+  return {
+    relation,
+    evidence: [point, ...day.strong, ...fillPoints(a, b), ...day.extra, combinedPoint(combine(a, b))],
+  };
+}
+
 /** a, b는 pair.a, pair.b와 같은 사람이어야 한다. */
 export function buildReport(pair: RankedPair, a: ReportInput, b: ReportInput, mine: boolean): PairReport {
-  const combined = Object.fromEntries(ELEMENTS.map((e) => [e, a.counts[e] + b.counts[e]])) as Record<
-    Element,
-    number
-  >;
-  const { relation, point } = relationPoint(a, b);
+  const { relation, evidence } = buildEvidence(a, b);
   const order = { good: 0, info: 1, care: 2 };
   // 끌리는 점을 먼저, 조심할 점을 뒤에 둔다. 같은 종류는 만든 순서를 지킨다.
-  const points = [point, ...fillPoints(a, b), ...dayPoints(a, b), combinedPoint(combined)]
-    .slice(0, 6)
-    .sort((p, q) => order[p.tone] - order[q.tone]);
+  const points = evidence.slice(0, 6).sort((p, q) => order[p.tone] - order[q.tone]);
 
   return {
     pair,
     people: [person(a), person(b)],
-    combined,
+    combined: combine(a, b),
     relation,
     headline: headline(pair.score, relation),
     points,
