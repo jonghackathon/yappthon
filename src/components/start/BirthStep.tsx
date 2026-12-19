@@ -75,7 +75,7 @@ export function BirthStep({
   busy = false,
   error = "",
 }: {
-  onDone: (value: Omit<JoinInput, "plan">) => void;
+  onDone: (value: JoinInput) => void;
   /** 진단을 기다리는 중 */
   busy?: boolean;
   /** 진단에 실패했을 때 보여줄 문구 */

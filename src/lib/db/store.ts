@@ -21,7 +21,6 @@ export type MemberRow = {
   element: Element;
   counts: Record<Element, number>;
   day_pillar: string;
-  plan: string;
 };
 
 export type PairRow = {
@@ -37,7 +36,7 @@ export type PairRow = {
 };
 
 const ROOM_COLUMNS = "id, code, kind, name, owner_id";
-const MEMBER_COLUMNS = "id, seq, nickname, element, counts, day_pillar, plan";
+const MEMBER_COLUMNS = "id, seq, nickname, element, counts, day_pillar";
 const PAIR_COLUMNS = "id, room_id, seq, a_id, b_id, score, couple_name, good_reason, bad_reason";
 
 /** 방은 30명, 트리는 주인 포함 100명까지 */
@@ -141,7 +140,6 @@ export async function addMember(room: RoomRow, input: JoinInput): Promise<Member
       element: saju.element,
       counts: saju.counts,
       day_pillar: dayPillar,
-      plan: input.plan,
       token_hash: tokenHash,
     })
     .select(MEMBER_COLUMNS)

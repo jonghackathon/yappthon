@@ -8,11 +8,16 @@ import { Btn, Card, Gap, LinkBtn, Obj, Screen } from "./Parts";
 /** 18. 방 만들기 */
 export function RoomNew() {
   const router = useRouter();
-  const [name, setName] = useState("");
+  const [nickname, setNickname] = useState("");
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!sessionStorage.getItem("joinInput")) router.replace("/start");
+    const raw = sessionStorage.getItem("joinInput");
+    if (!raw) return router.replace("/start");
+    // 방 이름은 만든 사람 닉네임으로 정한다. 생일은 화면에 꺼내지 않는다.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setNickname((JSON.parse(raw) as JoinInput).nickname);
   }, [router]);
 
   const create = async () => {
@@ -20,13 +25,14 @@ export function RoomNew() {
     if (!raw) return router.replace("/start");
     const member: JoinInput = JSON.parse(raw);
     setBusy(true);
+    setError("");
     try {
       const res = await fetch("/api/rooms", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim(), member }),
+        body: JSON.stringify({ member }),
       });
-      if (!res.ok) throw new Error(String(res.status));
+      if (!res.ok) throw new Error((await res.json().catch(() => null))?.error);
       const { code } = (await res.json()) as { code: string };
       sessionStorage.removeItem("joinInput");
       const url = `${location.origin}/room/${code}`;
@@ -34,9 +40,9 @@ export function RoomNew() {
         ?.writeText(`우리 중에 크리스마스에 붙여놔야 할 두 사람은?\n${url}`)
         .catch(() => {});
       router.push(`/room/${code}`);
-    } catch {
-      // TODO: D의 방 API가 생기기 전에는 데모 방으로 보낸다.
-      router.push("/room/demo");
+    } catch (e) {
+      setError((e instanceof Error && e.message) || "방을 만들지 못했어요. 잠시 후 다시 시도해 주세요.");
+      setBusy(false);
     }
   };
 
@@ -47,17 +53,7 @@ export function RoomNew() {
         <br />
         볼까요?
       </h1>
-      <label htmlFor="room-name" className="-mb-1.5 text-[13px] text-sub">
-        방 이름
-      </label>
-      <input
-        id="room-name"
-        className="min-h-[46px] w-full rounded-[14px] border-2 border-pink bg-white px-3 outline-none focus:border-red"
-        placeholder="올해도 솔로인 우리들"
-        maxLength={20}
-        value={name}
-        onChange={(e) => setName(e.target.value)}
-      />
+      {nickname && <p className="text-[15px] font-bold text-red">{nickname}님의 단톡방</p>}
       <div className="mt-2.5 flex justify-center">
         <Obj element="tree" size={120} />
       </div>
@@ -70,7 +66,8 @@ export function RoomNew() {
         </p>
       </Card>
       <Gap />
-      <Btn disabled={!name.trim() || busy} onClick={create}>
+      {error && <p className="text-center text-[13px] text-red">{error}</p>}
+      <Btn disabled={busy} onClick={create}>
         링크 만들고 단톡방에 보내기
       </Btn>
       <p className="text-center text-[13px] text-sub">2명부터 30명까지 · 로그인 없음</p>

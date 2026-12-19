@@ -28,40 +28,37 @@ table{border-collapse:collapse;width:100%;background:#fff;font-size:13.5px}th,td
 <div class="box"><b>한 줄:</b> 생일만 넣으면 산타가 사주(만세력)로 내 캐릭터를 진단하고, 친구들과의 궁합 순위와 웃긴 결과지를 만들어 주는 크리스마스 궁합 놀이예요.
 <ul>
 <li><b>캐릭터 5종:</b> 사주 오행을 크리스마스 물건으로 바꿨어요. 목=트리, 화=벽난로, 토=쿠키, 금=종, 수=눈. 두 캐릭터가 만나면 커플 이름이 생겨요(예: 눈+벽난로=온천 커플).</li>
-<li><b>노는 방법 3가지</b>
-<ol><li><b>단톡방</b>: 방을 만들어 링크를 단톡방에 보내면, 들어온 사람들끼리 짝을 지어 케미 순위를 매겨요. 1위 커플은 AI 분신 데이트와 산타의 미션을 받아요.</li>
+<li><b>노는 방법 3가지</b> (분신 데이트, 크리스마스 계획, 산타 미션은 12-19에 뺐어요)
+<ol><li><b>단톡방</b>: 방을 만들어 링크를 단톡방에 보내면, 들어온 사람들끼리 짝을 지어 케미 순위를 매겨요. 순위를 누르면 그 짝의 결과지를 봐요.</li>
 <li><b>내 트리</b>: 내 트리를 만들어 인스타 스토리에 올리면, 들어온 사람이 오너먼트로 걸리고 나와의 궁합 순위가 쌓여요.</li>
 <li><b>발표장</b>: 프로젝터에 발표 화면을 띄우고, 관객이 QR로 자리를 골라 걸려요. 사람이 몰리면 대기 줄로 순서대로 들어가요.</li></ol></li>
-<li><b>AI가 하는 일:</b> 결과지 문장, 분신 데이트 대사, 데이트 미션만 써요. 사주, 점수, 궁합 근거는 모두 코드가 계산해요.</li>
+<li><b>AI가 하는 일:</b> 궁합 결과지 문장만 써요. 사주, 점수, 궁합 근거는 모두 코드가 계산해요.</li>
 </ul></div>
 
 <h2 id="flow">2. 화면 흐름</h2>
 <div class="flow">
-<div class="lane"><b>① 단톡방 흐름 (방장)</b><div class="steps"><span>1 시작 "나는 왜 솔로일까?"</span><i>→</i><span>2 생일 입력</span><i>→</i><span>3 진단서</span><i>→</i><span>4 계획</span><i>→</i><span>18 방 만들기</span><i>→</i><span>22 케미 순위판</span><i>→</i><span>9 분신 데이트</span><i>→</i><span>23 미션</span></div></div>
-<div class="lane"><b>② 단톡방 링크로 온 친구</b><div class="steps"><span>/room/코드</span><i>→</i><span>2~4 (생일·진단·계획)</span><i>→</i><span>방에 들어감</span><i>→</i><span>22 순위판 (3명 미만이면 기다리기)</span><i>→</i><span>결과지</span></div></div>
-<div class="lane tree"><b>③ 내 트리 흐름 (주인)</b><div class="steps"><span>1 시작 "내 트리 만들기"</span><i>→</i><span>2~4</span><i>→</i><span>트리 만들기 /tree/new</span><i>→</i><span>7 내 트리</span><i>→</i><span>6 스토리에 올리기</span></div></div>
-<div class="lane tree"><b>④ 트리 링크로 온 사람</b><div class="steps"><span>7 트리 (방문자)</span><i>→</i><span>"걸려보기"</span><i>→</i><span>2~4</span><i>→</i><span>트리에 걸림</span><i>→</i><span>궁합 결과지</span></div></div>
-<div class="lane stage"><b>⑤ 발표장</b><div class="steps"><span>프로젝터 /tree/코드/stage</span><i>→</i><span>관객 QR /tree/코드?seat=1</span><i>→</i><span>조·자리 고르기</span><i>→</i><span>2~4</span><i>→</i><span>대기 줄</span><i>→</i><span>걸림, 발표 화면에 실시간 반영</span></div></div>
+<div class="lane"><b>① 단톡방 흐름 (방장)</b><div class="steps"><span>1 시작 "나는 왜 솔로일까?"</span><i>→</i><span>2 생일 입력</span><i>→</i><span>3 진단서</span><i>→</i><span>18 방 만들기 ("지수님의 단톡방")</span><i>→</i><span>22 케미 순위판</span><i>→</i><span>결과지</span></div></div>
+<div class="lane"><b>② 단톡방 링크로 온 친구</b><div class="steps"><span>/room/코드</span><i>→</i><span>2~3 (생일·진단)</span><i>→</i><span>방에 들어감</span><i>→</i><span>22 순위판 (3명 미만이면 기다리기)</span><i>→</i><span>결과지</span></div></div>
+<div class="lane tree"><b>③ 내 트리 흐름 (주인)</b><div class="steps"><span>1 시작</span><i>→</i><span>2~3</span><i>→</i><span>18 방 만들기의 "단톡방 대신 내 트리 만들기"</span><i>→</i><span>트리 만들기 /tree/new</span><i>→</i><span>7 내 트리</span><i>→</i><span>6 스토리에 올리기</span></div></div>
+<div class="lane tree"><b>④ 트리 링크로 온 사람</b><div class="steps"><span>7 트리 (방문자)</span><i>→</i><span>"걸려보기"</span><i>→</i><span>2~3</span><i>→</i><span>트리에 걸림</span><i>→</i><span>궁합 결과지</span></div></div>
+<div class="lane stage"><b>⑤ 발표장</b><div class="steps"><span>프로젝터 /tree/코드/stage</span><i>→</i><span>관객 QR /tree/코드?seat=1</span><i>→</i><span>조·자리 고르기</span><i>→</i><span>2~3</span><i>→</i><span>대기 줄</span><i>→</i><span>걸림, 발표 화면에 실시간 반영</span></div></div>
 </div>
 
 <h2 id="screens">3. 화면별 설명</h2>
 <p class="lead">번호는 <code>docs/wireframe.html</code>의 화면 번호예요. 데모 화면은 주소의 코드 자리에 <code>demo</code>를 넣으면 DB 없이 볼 수 있어요. 트리 데모는 <code>?as=owner|visitor|guest|empty|full</code>을 붙여요.</p>
 <section class="screen" id="home"><div class="head"><span class="no">1</span><h3>시작</h3><code>/</code><span class="who">누구나</span></div>
-<p>썰매 탄 산타가 날아 들어오는 첫 화면이에요. &quot;안산잘부(안녕하세요 산타입니다 잘 부탁드려요)&quot; 타이틀과 눈이 쌓이는 버튼이 있어요.</p><div class="pics"><figure><img loading="lazy" src="img/01-home.jpg"><figcaption>home</figcaption></figure></div>
-<div class="two"><div><b>버튼 → 다음</b><ul><li>&quot;나는 왜 솔로일까?&quot; → 산타가 날아가는 애니메이션 뒤 /start (단톡방 흐름)</li><li>&quot;내 트리 만들기&quot; → /start?tree=new (트리 흐름)</li></ul></div>
+<p>썰매 탄 산타가 날아 들어오는 첫 화면이에요. &quot;안산잘부(안녕하세요 산타입니다 잘 부탁드려요)&quot; 타이틀과 눈이 쌓이는 버튼 하나만 있어요.</p><div class="pics"><figure><img loading="lazy" src="img/01-home.jpg"><figcaption>home</figcaption></figure></div>
+<div class="two"><div><b>버튼 → 다음</b><ul><li>&quot;나는 왜 솔로일까?&quot; → 산타가 날아가는 애니메이션 뒤 /start</li></ul></div>
 <div><b>쓰는 API</b><ul><li>없음</li></ul></div></div></section><section class="screen" id="birth"><div class="head"><span class="no">2</span><h3>생일 입력</h3><code>/start</code><span class="who">누구나</span></div>
 <p>닉네임, 생년월일(양력), 태어난 시간(모르면 &quot;몰라요&quot;), 만 19세 확인을 받아요. 날짜와 시간은 모바일 휠 피커로 골라요.</p><div class="pics"><figure><img loading="lazy" src="img/02-birth.jpg"><figcaption>birth</figcaption></figure><figure><img loading="lazy" src="img/02b-picker.jpg"><figcaption>picker</figcaption></figure></div>
 <div class="two"><div><b>버튼 → 다음</b><ul><li>&quot;진단받기&quot; → 같은 주소에서 진단서로 넘어가요</li></ul></div>
 <div><b>쓰는 API</b><ul><li><code>POST /api/saju (생일은 본문으로만 보내고 저장하지 않아요)</code></li></ul></div></div></section><section class="screen" id="diag"><div class="head"><span class="no">3</span><h3>솔로 사유 진단서</h3><code>/start</code><span class="who">본인</span></div>
 <p>사주로 계산한 내 캐릭터(눈·벽난로·트리·쿠키·종)와 &quot;왜 솔로인지&quot; 진단, 다섯 기운의 개수를 보여줘요. 계산은 코드가 하고 문장은 미리 만든 문구예요.</p><div class="pics"><figure><img loading="lazy" src="img/03-diagnosis.jpg"><figcaption>diagnosis</figcaption></figure></div>
-<div class="two"><div><b>버튼 → 다음</b><ul><li>&quot;내 트리 만들기&quot; → 크리스마스 계획 입력</li></ul></div>
-<div><b>쓰는 API</b><ul><li>없음</li></ul></div></div></section><section class="screen" id="plan"><div class="head"><span class="no">4</span><h3>처량한 크리스마스 계획</h3><code>/start</code><span class="who">본인</span></div>
-<p>올해 크리스마스 계획을 40자 안으로 적어요. 이 글은 AI 분신 데이트 대사에 쓰여요. 건너뛰어도 돼요.</p><div class="pics"><figure><img loading="lazy" src="img/04-plan.jpg"><figcaption>plan</figcaption></figure></div>
-<div class="two"><div><b>버튼 → 다음</b><ul><li>?tree=new → 내 트리 만들기(/tree/new)</li><li>?tree=코드 → 그 트리에 걸리기(/tree/코드)</li><li>?room=코드 → 그 단톡방에 들어가기(/room/코드)</li><li>아무것도 없으면 → 단톡방 만들기(/room/new)</li></ul></div>
-<div><b>쓰는 API</b><ul><li><code>POST /api/rooms/{code}/members (방 링크로 왔을 때)</code></li></ul></div></div></section><section class="screen" id="roomnew"><div class="head"><span class="no">18</span><h3>단톡방 만들기</h3><code>/room/new</code><span class="who">방장</span></div>
-<p>방 이름을 정하고 링크를 만들어 단톡방에 보내요. 2~30명, 로그인 없이 들어와요. 아래에 &quot;단톡방 대신 내 트리 만들기&quot; 링크도 있어요.</p><div class="pics"><figure><img loading="lazy" src="img/05-room-new.jpg"><figcaption>room-new</figcaption></figure></div>
+<div class="two"><div><b>버튼 → 다음</b><ul><li>&quot;내 트리 만들기&quot; → ?tree=new면 내 트리 만들기, ?tree=코드면 그 트리에 걸리기, ?room=코드면 그 단톡방에 들어가기, 아무것도 없으면 단톡방 만들기(/room/new)</li></ul></div>
+<div><b>쓰는 API</b><ul><li>없음</li></ul></div></div></section><section class="screen" id="roomnew"><div class="head"><span class="no">18</span><h3>단톡방 만들기</h3><code>/room/new</code><span class="who">방장</span></div>
+<p>방 이름은 따로 받지 않고 만든 사람 닉네임으로 &quot;지수님의 단톡방&quot;이 돼요. 링크를 만들어 단톡방에 보내요. 2~30명, 로그인 없이 들어와요. 아래 &quot;단톡방 대신 내 트리 만들기&quot;를 누르면 같은 정보로 바로 트리를 만들어요.</p><div class="pics"><figure><img loading="lazy" src="img/05-room-new.jpg"><figcaption>room-new</figcaption></figure></div>
 <div class="two"><div><b>버튼 → 다음</b><ul><li>&quot;링크 만들고 단톡방에 보내기&quot; → /room/코드</li></ul></div>
-<div><b>쓰는 API</b><ul><li><code>POST /api/rooms</code></li></ul></div></div></section><section class="screen" id="tree"><div class="head"><span class="no">7</span><h3>내 트리 (주인)</h3><code>/tree/코드</code><span class="who">트리 주인</span></div>
+<div><b>쓰는 API</b><ul><li><code>POST /api/rooms (요청 { member }, 방 이름은 서버가 정함)</code></li></ul></div></div></section><section class="screen" id="tree"><div class="head"><span class="no">7</span><h3>내 트리 (주인)</h3><code>/tree/코드</code><span class="who">트리 주인</span></div>
 <p>내 트리예요. 걸린 사람이 오너먼트로 달려요. 점수가 높은 6명까지만 트리에 걸고 나머지는 아래 순위에서 봐요. 링크를 스토리에 올리면 사람들이 걸려요.</p><div class="pics"><figure><img loading="lazy" src="img/06-tree-empty.jpg"><figcaption>tree-empty</figcaption></figure><figure><img loading="lazy" src="img/06-tree-owner.jpg"><figcaption>tree-owner</figcaption></figure><figure><img loading="lazy" src="img/06-tree-full.jpg"><figcaption>tree-full</figcaption></figure></div>
 <div class="two"><div><b>버튼 → 다음</b><ul><li>&quot;내 트리 링크 보내기&quot; / &quot;링크 복사&quot; / &quot;QR 보기&quot;</li><li>오너먼트나 순위 → 결과지</li></ul></div>
 <div><b>쓰는 API</b><ul><li><code>POST /api/trees (만들기)</code></li><li><code>GET /api/trees/{code}</code></li></ul></div></div></section><section class="screen" id="visitor"><div class="head"><span class="no">7</span><h3>트리 (방문자 / 걸린 사람)</h3><code>/tree/코드</code><span class="who">링크로 온 사람</span></div>
@@ -78,14 +75,8 @@ table{border-collapse:collapse;width:100%;background:#fff;font-size:13.5px}th,td
 <div class="two"><div><b>버튼 → 다음</b><ul><li>&quot;인스타에 올리기&quot; / &quot;이미지 저장&quot; / &quot;링크 복사&quot;</li></ul></div>
 <div><b>쓰는 API</b><ul><li>없음</li></ul></div></div></section><section class="screen" id="room"><div class="head"><span class="no">22</span><h3>케미 순위판 (단톡방)</h3><code>/room/코드</code><span class="who">방 멤버</span></div>
 <p>단톡방 사람들끼리 짝지은 궁합 순위예요. 3명 미만이면 기다리는 화면이 나와요. 3위까지만 모두에게 보이고, 꼴찌와 낮은 점수는 본인에게만 보여요.</p><div class="pics"><figure><img loading="lazy" src="img/10-room.jpg"><figcaption>room</figcaption></figure></div>
-<div class="two"><div><b>버튼 → 다음</b><ul><li>&quot;1위 분신 데이트 보기&quot; → /date/코드</li><li>&quot;순위 올리기&quot; / &quot;친구 더 부르기&quot;</li><li>순위 줄 → 결과지</li></ul></div>
-<div><b>쓰는 API</b><ul><li><code>GET /api/rooms/{code}</code></li><li><code>POST /api/rooms/{code}/members</code></li></ul></div></div></section><section class="screen" id="date"><div class="head"><span class="no">9</span><h3>AI 분신 데이트</h3><code>/date/코드</code><span class="who">방 멤버</span></div>
-<p>1위 커플의 캐릭터 분신이 크리스마스 계획을 가지고 대화해요. 잘 맞을 때와 &quot;그런데 싸우기 직전!&quot; 두 장면, 그리고 산타의 한마디가 나와요.</p><div class="pics"><figure><img loading="lazy" src="img/11-date.jpg"><figcaption>date</figcaption></figure></div>
-<div class="two"><div><b>버튼 → 다음</b><ul><li>&quot;산타의 미션 받기&quot; → /mission/코드</li></ul></div>
-<div><b>쓰는 API</b><ul><li><code>POST /api/ai/date (약 5초, 한 번 만들면 저장)</code></li></ul></div></div></section><section class="screen" id="mission"><div class="head"><span class="no">23</span><h3>산타의 미션</h3><code>/mission/코드</code><span class="who">방 멤버</span></div>
-<p>1위 커플에게 산타가 이브 데이트 미션을 줘요. 단톡방에 붙여넣을 문구도 같이 나와요.</p><div class="pics"><figure><img loading="lazy" src="img/12-mission.jpg"><figcaption>mission</figcaption></figure></div>
-<div class="two"><div><b>버튼 → 다음</b><ul><li>&quot;미션 복사해서 보내기&quot;</li><li>&quot;순위로 돌아가기&quot;</li></ul></div>
-<div><b>쓰는 API</b><ul><li><code>POST /api/ai/mission (약 3~5초)</code></li></ul></div></div></section>
+<div class="two"><div><b>버튼 → 다음</b><ul><li>&quot;순위 올리기&quot; / &quot;친구 더 부르기&quot;</li><li>순위 줄 → 결과지</li></ul></div>
+<div><b>쓰는 API</b><ul><li><code>GET /api/rooms/{code}</code></li><li><code>POST /api/rooms/{code}/members</code></li></ul></div></div></section>
 
 <h2 id="stage">4. 발표 화면 (프로젝터)</h2>
 <div class="screen stage"><div class="head"><span class="no">S</span><h3>실시간 발표 화면</h3><code>/tree/코드/stage</code><span class="who">발표장 프로젝터</span></div>
@@ -102,7 +93,7 @@ table{border-collapse:collapse;width:100%;background:#fff;font-size:13.5px}th,td
 </table>
 
 <h2 id="structure">6. 구조와 API</h2>
-<div class="box"><b>기술:</b> Next.js 16 App Router, React 19, Tailwind 4, Supabase(Postgres), Vercel 배포, OpenAI 호환 API(현재 <code>gpt-5.6-luna</code>).<br>
+<div class="box"><b>기술:</b> Next.js 16 App Router, React 19, Tailwind 4, Supabase(Postgres), Vercel 배포, OpenAI 호환 API(현재 <code>gpt-5.6-luna</code>, 결과지에만 씀).<br>
 <b>폴더:</b> <code>src/app</code> 화면과 API · <code>src/components</code> 화면 부품(start, room, tree, report, date, ui) · <code>src/lib</code> 사주 계산, DB, AI, 결과지 · <code>src/shared/types.ts</code> 데이터 약속 · <code>public/characters</code> 캐릭터 이미지 · <code>docs/</code> 와이어프레임, 구조, API 문서, 캐릭터 가이드.<br>
 <b>브랜치:</b> 이름 브랜치 → develop → main. develop과 main은 PR로만 합쳐요.</div>
 <table><tr><th>API</th><th>하는 일</th></tr>
@@ -111,13 +102,13 @@ table{border-collapse:collapse;width:100%;background:#fff;font-size:13.5px}th,td
 <tr><td><code>POST /api/trees</code> · <code>GET /api/trees/{code}</code> · <code>POST /api/trees/{code}/members</code></td><td>트리 만들기, 트리 보기, 걸리기(대기 줄)</td></tr>
 <tr><td><code>GET /api/trees/{code}/live</code></td><td>대기 줄과 발표 화면 실시간 상태</td></tr>
 <tr><td><code>GET /api/reports/{code}/{pairId}</code></td><td>궁합 결과지 (근거는 코드, 문장은 AI)</td></tr>
-<tr><td><code>POST /api/ai/date</code> · <code>POST /api/ai/mission</code></td><td>1위 커플 분신 데이트 대사, 데이트 미션</td></tr>
+
 <tr><td><code>GET /api/ranking</code> · <code>GET /api/health</code></td><td>순위, 서버·DB 상태 확인</td></tr></table>
 
 <h2 id="check">7. 확인할 것</h2>
 <div class="box warn"><ul>
-<li><b>진단서 버튼 문구:</b> "나는 왜 솔로일까?"로 시작해도 진단서 버튼이 "내 트리 만들기"라고 나와요. 실제로는 계획 입력 → 단톡방 만들기로 가서 헷갈릴 수 있어요.</li>
+<li><b>진단서 버튼 문구:</b> 홈에서 시작하면 진단서 버튼이 "내 트리 만들기"인데, 실제로는 단톡방 만들기(/room/new)로 가요. 트리는 방 만들기 화면 아래 링크로 만들어요.</li>
 <li><b>결과지 첫 로딩:</b> 처음 열 때 AI가 문장을 만드느라 9~12초 걸려요(시간 제한 20초). 그다음부터는 바로 열려요.</li>
-<li><b>분신 데이트 위치:</b> 단톡방에서만 쓰는 기능이에요. 트리 흐름에서는 나오지 않아요.</li>
+
 </ul></div>
 </main></html>

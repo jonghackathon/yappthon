@@ -138,7 +138,6 @@ export async function joinTree(code: string, input: TreeJoinInput): Promise<Tree
       element: saju.element,
       counts: saju.counts,
       day_pillar: dayPillar,
-      plan: input.plan,
       token_hash: tokenHash,
       team: input.seat?.team ?? null,
       seat: input.seat?.seat ?? null,

@@ -56,7 +56,7 @@
 
 | 요청 | 보내는 값 | 받는 값 |
 |---|---|---|
-| `POST /api/rooms` | `{ name, member: JoinInput }` | `{ code }` |
+| `POST /api/rooms` | `{ member: JoinInput }` | `{ code }` 방 이름은 만든 사람 닉네임으로 “지수님의 단톡방” |
 | `GET /api/rooms/[code]` | | `RoomView` |
 | `POST /api/rooms/[code]/members` | `JoinInput` | `{ memberId }` |
 
@@ -65,8 +65,6 @@
 | 요청 | 보내는 값 | 받는 값 |
 |---|---|---|
 | `POST /api/saju` | `BirthInput` | `SajuResult` 진단서 |
-| `POST /api/ai/date` | `{ code }` | `DateScene` 1위의 AI 데이트 |
-| `POST /api/ai/mission` | `{ code }` | `Mission` 1위에게 주는 미션 |
 
 ## 서버 코드 위치
 
@@ -79,7 +77,7 @@
 | `src/lib/report/index.ts` | 다섯 기운으로 찾는 근거, 근거 모으기(`buildEvidence`), 규칙 결과지(`buildReport`) |
 | `src/lib/report/prompt.ts` | 근거 → AI 프롬프트, AI 답 검사, `{A}` `{B}` 이름 채우기 |
 | `src/lib/report/model.ts` | 결과지 프롬프트를 AI에 보낸다. `src/lib/ai/model.ts`를 쓴다 |
-| `src/lib/db` | 저장, 조회, 누가 볼 수 있는지. AI 저장(`loadAiResult`, `saveAiResult`, `canCallAi`), 1위 짝 조회(`getTopPair`) |
+| `src/lib/db` | 저장, 조회, 누가 볼 수 있는지. AI 저장(`loadAiResult`, `saveAiResult`, `canCallAi`) |
 | `supabase/schema.sql` | 테이블. Supabase SQL Editor에서 실행한다 |
 
 ## 결과지를 AI로 쓰려면
@@ -89,12 +87,12 @@ Vercel AI Gateway 무료 등급에서는 `google/gemini-2.5-flash-lite`가 3초�
 
 1. 코드가 일주와 기운 개수로 근거를 찾는다(보통 8~11개, 중요한 순서).
 2. 근거를 전부 프롬프트에 넣어 AI에게 4~6개를 골라 쓰게 한다. 이름은 `{A}`, `{B}`, 생일과 일주의 아래 글자는 보내지 않는다.
-3. 답의 모양과 길이를 검사하고 짝마다 한 번만 저장한다. 실패하거나 10초가 넘으면 규칙 결과지(근거 앞의 6개)를 보여준다.
+3. 답의 모양과 길이를 검사하고 짝마다 한 번만 저장한다. 실패하거나 20초가 넘으면 규칙 결과지(근거 앞의 6개)를 보여준다.
 
 규칙 검사: `node --experimental-strip-types src/lib/report/report.test.mjs` (Node 22.6 이상)
 
 ## 입력 제한
 
-- 닉네임 1~12자, 계획 40자 이하, 방 이름 1~20자
+- 닉네임 1~12자
 - 생일은 1912~2050년 양력. 틀리면 `400`과 “생년월일이나 태어난 시간을 다시 확인해 주세요.”
 - 방은 30명까지. 다 차면 `409`
