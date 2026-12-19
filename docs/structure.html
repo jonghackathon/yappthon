@@ -150,7 +150,9 @@
         <li>점수, 커플 이름 (<code>matchPair</code>)</li>
         <li>돕는 사이 / 다투는 사이 (상생·상극)</li>
         <li>서로 없는 기운을 채워주는지</li>
-        <li>천간합, 육합, 충</li>
+        <li>십성(상대가 나에게 어떤 존재인지), 짝의 자리</li>
+        <li>천간합, 육합, 삼합, 충, 원진</li>
+        <li>신강과 신약, 음양</li>
       </ul>
     </div>
     <div class="box">
@@ -187,7 +189,7 @@
     <b>AI가 실패하거나 10초가 넘으면</b> 코드가 규칙으로 쓴 결과지를 바로 보여줍니다. 이 대체 결과지는 이미 만들어 두었습니다(<code>src/lib/report</code>). 그래서 AI가 없어도 결과지 화면은 항상 뜹니다.<br>
     <b>호출 제한:</b> 트리 하나에 100명이 걸려도 결과지를 실제로 열어본 짝만 AI를 부릅니다. 방이나 트리마다 부를 수 있는 횟수에도 상한을 둡니다.
   </div>
-  <p class="sub" style="margin-top:8px">프롬프트, 검사, 저장, 대체 결과지는 만들어 두었습니다. <b>AI를 정하면 <code>src/lib/report/model.ts</code>의 함수 하나만 채우면 됩니다.</b> 규칙은 <code>AGENTS.md</code>에 "AI는 대화, 미션, 결과지 문장만 쓴다"로 고쳐 두었습니다.</p>
+  <p class="sub" style="margin-top:8px">프롬프트, 검사, 저장, 대체 결과지가 모두 연결돼 있습니다. <b>Vercel에 <code>AI_GATEWAY_API_KEY</code>와 <code>AI_GATEWAY_MODEL</code>을 넣으면 AI가 쓰고, 없으면 규칙 결과지가 나갑니다.</b> 근거는 만세력(일주)으로 십성, 짝의 자리, 천간합, 합과 충, 신강과 신약, 음양까지 봅니다. 규칙은 <code>AGENTS.md</code>에 "AI는 대화, 미션, 결과지 문장만 쓴다"로 고쳐 두었습니다.</p>
 
   <!-- 3 -->
   <h2 id="sample">3. 결과지 예시 (모바일 375px)</h2>
@@ -261,7 +263,7 @@
     <tr><td><b>QR 보여주기</b></td><td>공유 화면</td><td><code>qrcode.react</code> 설치해 둠. <code>&lt;QRCodeSVG value={트리 주소} /&gt;</code></td></tr>
     <tr><td><b>결과지 화면</b></td><td><code>/report/[code]/[pairId]</code></td><td>위 3번 예시처럼. 처음 열 때 로딩 표시</td></tr>
     <tr><td><b>명예의 전당 화면</b></td><td><code>/ranking</code></td><td><code>GET /api/ranking</code>. 비어 있으면 "첫 1등이 되어보세요"</td></tr>
-    <tr><td><b>결과지 AI 연결</b></td><td><code>src/lib/report/model.ts</code></td><td>AI 회사와 키를 정하면 함수 하나만 채움</td></tr>
+    <tr><td><b>결과지 AI 켜기</b></td><td>Vercel 환경 변수</td><td><code>AI_GATEWAY_API_KEY</code>, <code>AI_GATEWAY_MODEL</code>. 무료 등급은 <code>google/gemini-2.5-flash-lite</code>가 동작</td></tr>
     <tr><td><b>방 화면을 진짜 API에 연결</b></td><td><code>/room</code></td><td>API는 완성. 지금은 가짜 데이터</td></tr>
     <tr><td><b>배포</b></td><td>Vercel</td><td>환경 변수 <code>SUPABASE_URL</code>, <code>SUPABASE_SECRET_KEY</code>, AI 키</td></tr>
   </table>

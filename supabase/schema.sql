@@ -64,3 +64,133 @@ alter table rooms enable row level security;
 alter table members enable row level security;
 alter table pairs enable row level security;
 alter table ai_results enable row level security;
+
+-- ───────────── 발표용: QR 입장 대기 줄과 자리 ─────────────
+-- 트리에 걸리는 사람은 바로 members에 들어가지 않고 tree_queue에 대기표를 받는다.
+-- tree_tick이 트리마다 잠금을 잡고 순서대로 한 명씩 members와 pairs로 옮긴다.
+-- 그래서 동시에 몰려도 정원을 넘지 않고, 먼저 온 사람이 먼저 들어간다.
+
+-- 발표장 자리. 몇 조(1~30)의 몇 번째(1~4) 자리인지. 인스타로 들어오면 null
+alter table members add column if not exists team smallint check (team between 1 and 30);
+alter table members add column if not exists seat smallint check (seat between 1 and 4);
+create unique index if not exists members_seat on members (room_id, team, seat) where team is not null;
+
+-- 마지막으로 사람을 들여보낸 시각. 대기 줄이 길수록 빨리 들여보낸다
+alter table rooms add column if not exists last_admit_at timestamptz;
+
+create table if not exists tree_queue (
+  id uuid primary key default gen_random_uuid(),
+  room_id uuid not null references rooms (id) on delete cascade,
+  -- 대기 번호. 작을수록 먼저 들어간다
+  turn bigint generated always as identity,
+  -- waiting 기다리는 중, in 들어감, full 정원이 차서 못 들어감
+  status text not null default 'waiting' check (status in ('waiting', 'in', 'full')),
+  nickname text not null check (char_length(nickname) between 1 and 12),
+  element text not null check (element in ('tree', 'fire', 'cookie', 'bell', 'snow')),
+  counts jsonb not null,
+  day_pillar text not null check (char_length(day_pillar) = 2),
+  plan text not null default '' check (char_length(plan) <= 40),
+  token_hash text not null,
+  team smallint check (team between 1 and 30),
+  seat smallint check (seat between 1 and 4),
+  -- 주인과의 궁합. 대기표를 줄 때 서버가 미리 계산한다
+  score int not null check (score between 0 and 100),
+  couple_name text not null,
+  good_reason text not null,
+  bad_reason text not null,
+  member_id uuid references members (id) on delete set null,
+  -- 고른 자리를 먼저 온 사람이 가져가서 자리 없이 들어갔으면 true
+  seat_lost boolean not null default false,
+  created_at timestamptz not null default now(),
+  unique (room_id, token_hash)
+);
+create index if not exists tree_queue_wait on tree_queue (room_id, status, turn);
+alter table tree_queue enable row level security;
+
+-- 대기 줄에서 들어갈 차례가 된 사람을 들여보낸다. 들여보낸 사람 수를 돌려준다.
+-- 여러 서버가 동시에 불러도 트리마다 잠금을 잡아서 한 번에 하나만 돈다.
+create or replace function tree_tick(p_room uuid, p_capacity int default 100)
+returns int
+language plpgsql
+as $$
+declare
+  v_owner uuid;
+  v_last timestamptz;
+  v_waiting int;
+  v_gap double precision;
+  v_allow int;
+  v_count int;
+  v_done int := 0;
+  v_member uuid;
+  v_team smallint;
+  v_seat smallint;
+  v_lost boolean;
+  q tree_queue;
+begin
+  perform pg_advisory_xact_lock(hashtextextended(p_room::text, 7));
+
+  select owner_id, last_admit_at into v_owner, v_last from rooms where id = p_room and kind = 'tree';
+  if v_owner is null then return 0; end if;
+
+  select count(*) into v_waiting from tree_queue where room_id = p_room and status = 'waiting';
+  if v_waiting = 0 then return 0; end if;
+
+  -- 정원이 찼으면 남은 사람에게 바로 알려준다.
+  select count(*) into v_count from members where room_id = p_room;
+  -- 동시에 몰려 정원보다 많이 줄을 섰으면, 넘친 사람에게 기다리지 않게 바로 알려준다.
+  update tree_queue set status = 'full'
+  where id in (
+    select id from tree_queue where room_id = p_room and status = 'waiting'
+    order by turn offset greatest(p_capacity - v_count, 0)
+  );
+  if v_count >= p_capacity then return 0; end if;
+
+  -- 줄이 길면 0.12초, 보통 0.25초, 한가하면 0.5초에 한 명씩. 한 번에 최대 5명.
+  -- 100명이 한꺼번에 와도 20초 안에 모두 들어간다.
+  v_gap := case when v_waiting > 30 then 0.12 when v_waiting > 10 then 0.25 else 0.5 end;
+  v_allow := case when v_last is null then 5
+    else least(5, floor(extract(epoch from clock_timestamp() - v_last) / v_gap)::int) end;
+  if v_allow <= 0 then return 0; end if;
+
+  for q in
+    select * from tree_queue where room_id = p_room and status = 'waiting' order by turn limit v_allow
+  loop
+    if v_count >= p_capacity then
+      update tree_queue set status = 'full' where id = q.id;
+      continue;
+    end if;
+
+    v_team := q.team;
+    v_seat := q.seat;
+    v_lost := false;
+    if v_team is not null and exists (
+      select 1 from members where room_id = p_room and team = v_team and seat = v_seat
+    ) then
+      v_team := null;
+      v_seat := null;
+      v_lost := true;
+    end if;
+
+    insert into members (room_id, nickname, element, counts, day_pillar, plan, token_hash, team, seat)
+    values (p_room, q.nickname, q.element, q.counts, q.day_pillar, q.plan, q.token_hash, v_team, v_seat)
+    returning id into v_member;
+
+    insert into pairs (room_id, kind, a_id, b_id, score, couple_name, good_reason, bad_reason)
+    values (p_room, 'tree', v_owner, v_member, q.score, q.couple_name, q.good_reason, q.bad_reason);
+
+    update tree_queue set status = 'in', member_id = v_member, seat_lost = v_lost where id = q.id;
+    v_count := v_count + 1;
+    v_done := v_done + 1;
+  end loop;
+
+  update rooms set last_admit_at = clock_timestamp() where id = p_room;
+  return v_done;
+end;
+$$;
+
+-- 브라우저 키로는 부를 수 없고 서버의 비밀 키로만 부른다.
+revoke execute on function tree_tick(uuid, int) from public, anon, authenticated;
+grant execute on function tree_tick(uuid, int) to service_role;
+
+-- Supabase API가 새 함수를 바로 알아보게 한다.
+notify pgrst, 'reload schema';

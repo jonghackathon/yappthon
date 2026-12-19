@@ -1,11 +1,12 @@
 import "server-only";
-import { buildReport } from "@/lib/report";
+import { buildEvidence, buildReport } from "@/lib/report";
 import { callReportModel } from "@/lib/report/model";
 import { buildReportPrompt, fillNames, parseReportText, type ReportText } from "@/lib/report/prompt";
 import { mockReport, mockRoom, mockTree } from "@/shared/mock";
-import type { FameEntry, PairReport, RoomView, TreeView } from "@/shared/types";
+import type { FameEntry, PairReport, ReportPoint, RoomView, TreeView } from "@/shared/types";
 import { canCallAi, loadAiResult, saveAiResult } from "./ai";
 import { ApiError } from "./http";
+import { tick } from "./queue";
 import {
   CAPACITY,
   ROOM_MIN,
@@ -51,6 +52,8 @@ export async function getRoomView(code: string): Promise<RoomView> {
 export async function getTreeView(code: string, as?: string): Promise<TreeView> {
   if (code === "demo") return mockTree;
   const room = await findRoom(code, "tree");
+  // 입장 대기 줄에서 차례가 된 사람을 들여보낸다. 이 화면을 다시 부르는 것만으로 줄이 줄어든다.
+  await tick(room.id);
   const [members, me] = await Promise.all([listMembers(room.id), as ?? viewerId(room)]);
   const owner = members.find((m) => m.id === room.owner_id);
   if (!owner) throw new ApiError(404, "없는 트리예요.");
@@ -134,8 +137,9 @@ export async function getReport(code: string, pairId: string): Promise<PairRepor
     counts: byId.get(id)!.counts,
     dayPillar: byId.get(id)!.day_pillar,
   });
-  const facts = buildReport(blank, input(pair.a_id, blank.a), input(pair.b_id, blank.b), mine);
-  const text = (await aiReportText(code, pair.id, facts)) ?? facts;
+  const [a, b] = [input(pair.a_id, blank.a), input(pair.b_id, blank.b)];
+  const facts = buildReport(blank, a, b, mine);
+  const text = (await aiReportText(code, pair.id, facts, buildEvidence(a, b).evidence)) ?? facts;
 
   return {
     ...facts,
@@ -148,15 +152,22 @@ export async function getReport(code: string, pairId: string): Promise<PairRepor
   };
 }
 
-const AI_TIMEOUT_MS = 10_000;
+const AI_TIMEOUT_MS = 20_000;
 
 /** 저장한 AI 결과지 글. 없으면 한 번 만들어 저장한다. 실패하면 null(규칙 결과지를 쓴다) */
-async function aiReportText(code: string, pairId: string, facts: PairReport): Promise<ReportText | null> {
+async function aiReportText(
+  code: string,
+  pairId: string,
+  facts: PairReport,
+  evidence: ReportPoint[],
+): Promise<ReportText | null> {
   try {
     const saved = await loadAiResult<ReportText>(code, "report", pairId);
-    if (saved) return saved;
+    // 저장된 글도 같은 검사를 거친다. 모양이 틀리면 새로 만든다.
+    const kept = saved ? parseReportText(JSON.stringify(saved)) : null;
+    if (kept) return kept;
     if (!(await canCallAi(code))) return null;
-    const raw = await callReportModel(buildReportPrompt(facts), AbortSignal.timeout(AI_TIMEOUT_MS));
+    const raw = await callReportModel(buildReportPrompt(facts, evidence), AbortSignal.timeout(AI_TIMEOUT_MS));
     const text = raw ? parseReportText(raw) : null;
     if (text) await saveAiResult(code, "report", pairId, text);
     return text;
