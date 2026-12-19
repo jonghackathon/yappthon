@@ -15,7 +15,8 @@
 }
 
 body {
-  background: #ffffff;
+  /* 데스크톱에서 가운데 화면 양옆에 보이는 색 */
+  background: #f2eef0;
   color: var(--color-ink);
   font-family: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
   word-break: keep-all;

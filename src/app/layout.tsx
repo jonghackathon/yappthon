@@ -22,9 +22,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap"
         />
       </head>
-      <body className="flex min-h-full flex-col">
-        <Snow />
-        {children}
+      <body className="flex min-h-full flex-col items-center">
+        {/* 데스크톱에서도 가운데 430px 모바일 화면만 보인다. 양옆은 body 배경색. */}
+        <div className="relative flex min-h-dvh w-full max-w-[430px] flex-col bg-white min-[431px]:shadow-[0_0_24px_rgba(58,20,32,0.12)]">
+          <Snow />
+          {children}
+        </div>
       </body>
     </html>
   );
